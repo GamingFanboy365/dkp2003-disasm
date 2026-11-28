@@ -14,6 +14,14 @@ LDFLAGS  := -T ld_script.ld -Map $(ROM:.gba=.map) --no-warn-rwx-segments
 
 include objects.mk
 
+# asm/*.s, data/*.s, ld_script.ld and objects.mk are generated from the ROM
+# (tools/regen.sh); make runs it when they are missing.
+objects.mk ld_script.ld &: | $(BASEROM)
+	sh tools/regen.sh
+
+$(BASEROM):
+	@echo "$(BASEROM) is missing: copy your ROM here (SHA1 0cb385781742c25bf9d4cbeae8e83f7750af48db)"; exit 1
+
 .PHONY: all compare clean extract assets
 all: $(ROM)
 

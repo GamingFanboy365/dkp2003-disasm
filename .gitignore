@@ -10,3 +10,9 @@ __pycache__/
 assets/
 # Python packages (install with pip, never commit)
 *.whl
+
+# Generated from baserom.gba by tools/regen.sh (a translation of the game: not ours to license)
+/asm/*.s
+/data/
+/ld_script.ld
+/objects.mk
