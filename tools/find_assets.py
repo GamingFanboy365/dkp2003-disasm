@@ -37,6 +37,8 @@ import sys, os, struct, json, io, contextlib, bisect
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_asm  # noqa: E402
 import aipath  # noqa: E402
+import blocks  # noqa: E402
+import movie  # noqa: E402
 import checkpoints  # noqa: E402
 import hits  # noqa: E402
 import edges  # noqa: E402
@@ -99,7 +101,7 @@ FRONTEND_TILEMAPS = [0x1B885C, 0x1BEF14]
 DEBUG_MENU = [(0x053850, 'palette', 'pal', 0x200), (0x05F692, 'beach_tiles', 'tiles8', None),
               (0x1B8044, 'beach_tilemap', 'gfx', 0x500)]
 
-POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample')
+POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie')
 SAMPLE_RATES = (8000, 11025, 12000, 13379, 14000, 16000, 22050, 32000, 44100, 48000)
 
 
@@ -168,6 +170,9 @@ def collect(g, data):
                 add(p, 'levels/%02d/%s' % (L, fname), typ, grid.size(data, p))
             else:
                 add(p, 'levels/%02d/%s' % (L, fname), typ)
+    # the 4 x 4-tile blocks the ground maps are made of (tools/blocks.py)
+    grounds = [o for o, (n, s, t) in assets.items() if n.endswith('/ground') and t == 'grid']
+    add(0x1136E0, 'levels/ground_blocks', 'blocks', blocks.size(data, grounds))
     # --- tracks ---
     for t in range(NTRACKS):
         base = TRACKS + t * TRACK_SIZE
@@ -196,6 +201,9 @@ def collect(g, data):
         add(off, 'graphics/frontend/tiles_%06x' % off, 'tiles%d' % bpp, 2 + n * 32 * (bpp // 4))
     for off in FRONTEND_TILEMAPS:
         add(off, 'graphics/frontend/tilemap_%06x' % off, 'gfx', 0x800)
+    # the intro movies (tools/movie.py)
+    for off, name in movie.MOVIES:
+        add(off, 'movies/' + name, 'movie', movie.parse(data[off:])[3])
     # sprite animation scripts (tools/anim.py), up to the level headers
     add(0x71446B, 'graphics/sprites/anims', 'anim', LEVELS - 0x71446B)
     # front-end text: six language tables and the strings (tools/fetext.py)

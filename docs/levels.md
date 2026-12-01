@@ -86,7 +86,8 @@ size; before, they were cut at the next label.
 The **ground** (`+0x14`, 32 × 32 to 256 × 256) is the terrain under the
 track. A cell is the number of a block in `gGroundBlocks` (`0x081136E0`):
 42,134 blocks of 4 × 4 one-byte tile numbers, shared by all levels; the
-table ends exactly where the debug menu's map begins. `ovl_a_render`
+table ends exactly where the debug menu's map begins. `make extract` writes it as
+`assets/levels/ground_blocks.txt`, one block per line (`tools/blocks.py`). `ovl_a_render`
 copies the blocks around the camera into the affine BG map at
 `0x06008000`, clamping at the edges. One block is 32 world units, so the
 map lines up with the object, path and checkpoint coordinates.

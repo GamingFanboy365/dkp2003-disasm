@@ -39,7 +39,7 @@ with `.incbin`.
 
 ## Assets: graphics, levels and audio
 
-`config/assets.txt` lists 1396 assets (about 9.5 MB, three quarters of the ROM)
+`config/assets.txt` lists 1404 assets (about 11.2 MB, 91% of the ROM)
 found from the game's own tables: the level headers at `0x087146C0`, the track
 records at `0x08051D40`, the sprite table at `0x08713650`, the instrument
 definitions of the sound bank, and front-end graphics found with an mGBA DMA
@@ -55,6 +55,7 @@ offsets, sizes and types.
 | Checkpoints (42) | `levels/NN/checkpoints*.s` | the lines that count laps, one `checkpoint x, z, next, prev, nx, nz, d` each |
 | Hit polygons (21) | `levels/NN/hits.txt` | the ground's polygons as text: the play area, then `poly <drag> <kind>` and the vertices; the build computes boxes, grid masks and edge deltas |
 | Track edges (84) | `levels/NN/edges_*.s` | the inside and outside walls of each track, one `track_edge` per segment |
+| Ground blocks (1) | `levels/ground_blocks.txt` | the 42134 blocks of 4 × 4 tiles the ground maps are built from (`gGroundBlocks`), one per line ([`tools/blocks.py`](tools/blocks.py)) |
 | Ground and horizon maps (52) | `levels/NN/ground.txt`, `horizon_*.txt`, `ground_preview.png` | text grids; the ground in 4 × 4-tile blocks of `gGroundBlocks`, with a preview of the whole course from above |
 | Flyby camera paths (42) | `levels/NN/flyby*.s` | the course flyby's camera, one `flyby_point x, y, z, pitch, yaw, speed` per point |
 | Camera and autopilot points (84) | `levels/NN/camera*.s`, `autopilot*.s` | one `path_point x, y, z, next, a, b` per point |
@@ -64,6 +65,7 @@ offsets, sizes and types.
 | Animation scripts (1) | `graphics/sprites/anims.s` | every sprite animation, written with `anim_*` macros (frames, delay, goto, stop); three of them are unused |
 | Front-end text (1) | `text/frontend.txt` | all menu and dialogue text, one string per line, plus the six language tables (below) |
 | Tilemaps (2) | `*.bin` | front-end BG tilemaps |
+| Intro movies (2) | `movies/*.png` + `*.json` | the boot movies (below): every frame of 240 × 160, one below the other, in the movie's palette |
 | Track-select icons (24) | `levels/tracks/NN_icons.s` | where each course's theme icons sit on the track-select map, one `map_icon x, y` each |
 
 Layout:
@@ -80,6 +82,8 @@ assets/graphics/sprites/     sprite sheets NNN.png + NNN.json (sprite table entr
                              sprite_table.s
 assets/graphics/frontend/    menu tilesets (PNG) and tilemaps
 assets/audio/samples/        NNN_<rate>hz.wav, in ROM order
+assets/levels/ground_blocks.txt   the ground blocks
+assets/movies/               intro_nintendo, intro_rareware (PNG + JSON)
 ```
 
 Edit a file and run `make`: `tools/assets.py build` converts the changed
@@ -94,6 +98,17 @@ Object lists can grow, for example. Level 05 is Steamy Swoop, and adding
 to `assets/levels/05/objects.s` puts an extra zipper on the start straight.
 This was tested in mGBA: it appears and boosts the plane. When adding tiles
 or palette entries, update the asset's size in `config/assets.txt` too.
+
+### Intro movies
+
+The boot sequence (`fe_movie_process`) plays two pre-rendered movies in BG
+mode 4 (240 × 160, 256 colours): the Nintendo logo with Diddy's plane diving
+through it (40 frames) and the turning Rareware logo (59 frames). Each is a
+frame count, a palette and a stream of 16-bit fill / copy / skip codes per
+frame, decoded straight into VRAM by `fe_movie_decode`; a skip keeps the
+previous frame's pixels ([`tools/movie.py`](tools/movie.py)). The `.json`
+holds the palette and each frame's original run layout, so an unchanged movie
+rebuilds byte for byte; edited frames are encoded afresh.
 
 ### Rare's sprite format
 

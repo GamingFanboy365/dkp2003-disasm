@@ -56,7 +56,7 @@ SRC = os.path.join(ROOT, 'assets')
 OUT = os.path.join(ROOT, 'build', 'assets')
 EXT = {'pal': '.pal', 'tiles4': '.png', 'tiles8': '.png', 'rsprite': '.png', 'sample': '.wav',
        'gfx': '.bin', 'bin': '.bin',
-       'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s'}
+       'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png'}
 TILES_PER_ROW = 16
 
 
@@ -325,6 +325,19 @@ def extract(rom_path):
             for k in range(size // 8):
                 lines.append('\tmap_icon %3d, %3d' % struct.unpack_from('<ii', rom, off + 8 * k))
             open(path, 'w').write('\n'.join(lines) + '\n')
+        elif typ == 'blocks':
+            import blocks
+            open(path, 'w').write(blocks.to_text(data, name))
+        elif typ == 'movie':
+            import movie
+            pal, frames, layouts, msize = movie.parse(data)
+            assert msize == size and movie.build(pal, frames, layouts) == data, name
+            png_write(path, movie.W, movie.H * len(frames), b''.join(frames), pal_rgb(data[2:0x202]))
+            open(path[:-4] + '.json', 'w').write(json.dumps({
+                'comment': 'intro movie; see tools/movie.py. palette: 256 GBA colours (edit here, not in the PNG); '
+                           'layouts: the original run layout of each frame (keeps an unchanged movie byte-identical)',
+                'rom_offset': '0x%06X' % off,
+                'palette': ['%04X' % c for c in pal], 'layouts': layouts}, indent=1) + '\n')
         elif typ == 'grid':
             import grid
             open(path, 'w').write(grid.to_text(rom, off, name))
@@ -418,7 +431,7 @@ def build():
         dst = os.path.join(OUT, name + ('.s' if typ == 'text' else '.bin'))
         if not os.path.exists(src):
             raise SystemExit('missing %s -- run `make extract` first' % os.path.relpath(src, ROOT))
-        srcs = [src] + ([src[:-4] + '.json'] if typ == 'rsprite' else [])
+        srcs = [src] + ([src[:-4] + '.json'] if typ in ('rsprite', 'movie') else [])
         if os.path.exists(dst) and all(os.path.getmtime(dst) >= os.path.getmtime(x) for x in srcs + [MANIFEST]):
             continue
         if typ == 'pal':
@@ -436,6 +449,18 @@ def build():
             counts = [m['tiles'] for m in meta['frames']]
             w, h, px = png_read(src)
             data = rare_sprite.build(meta, rare_sprite.from_pixels(counts, w, h, px, src))
+        elif typ == 'blocks':
+            import blocks
+            data = blocks.from_text(open(src).read(), os.path.relpath(src, ROOT))
+        elif typ == 'movie':
+            import movie
+            meta = json.load(open(src[:-4] + '.json'))
+            w, h, px = png_read(src)
+            if w != movie.W or h % movie.H:
+                raise SystemExit('%s: expected frames of %dx%d stacked vertically' % (src, movie.W, movie.H))
+            px = bytes(px)
+            frames = [px[i:i + movie.FRAME] for i in range(0, len(px), movie.FRAME)]
+            data = movie.build([int(c, 16) for c in meta['palette']], frames, meta['layouts'])
         elif typ == 'grid':
             import grid
             data = grid.from_text(open(src).read(), os.path.relpath(src, ROOT))
