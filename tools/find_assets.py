@@ -116,7 +116,7 @@ FRONTEND_SCREENS = [
 ]
 # palettes in the front-end palette area that nothing points to
 FRONTEND_UNREFERENCED_PALETTES = ([0x055650 + 0x200 * k for k in range(3)] + [0x056250 + 0x200 * k for k in range(9)] +
-                                  [0x05AA50 + 0x200 * k for k in range(9)] + [0x05BE50 + 0x200 * k for k in range(3)])
+                                  [0x05AA50 + 0x200 * k for k in range(9)] + [0x05BE50 + 0x200 * k for k in range(3)] + [0x054E50, 0x055250, 0x059450])
 # the unused debug menu (dbg_setup_screen, from its DMA transfers in mGBA):
 # the beach title background (8bpp, BG1) with its palette and 32x20 map.
 # The game copies 0x800 bytes of map (0x300 past its end) and 8 KB of font
@@ -125,7 +125,7 @@ FRONTEND_UNREFERENCED_PALETTES = ([0x055650 + 0x200 * k for k in range(3)] + [0x
 DEBUG_MENU = [(0x053850, 'palette', 'pal', 0x200), (0x05F692, 'beach_tiles', 'tiles8', None),
               (0x1B8044, 'beach_tilemap', 'gfx', 0x500)]
 
-POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track', 'tiles8n', 'hblocks')
+POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track', 'tiles8n', 'hblocks', 'table')
 SAMPLE_RATES = (8000, 11025, 12000, 13379, 14000, 16000, 22050, 32000, 44100, 48000)
 
 
@@ -142,7 +142,86 @@ def main():
         with contextlib.redirect_stderr(io.StringIO()):
             g = gen_asm.Gen(rom, db, cfg, set(), {}, [], {}, noptr=noptr)
         out = collect(g, data)
-    write(out)
+    out += tables(g, data, out)
+    write(sorted(out))
+
+
+def tables(g, data, out):
+    """Everything else in the data area that holds no pointer: one 'table'
+    asset per piece between labels and assets, named after the code that
+    uses it (through its literal pools, or one data table in between).
+    Pure fill (0x00 / 0xFF) and pieces under 16 bytes stay as they are."""
+    spaces = {}                                        # None (ROM, IWRAM, audio) / 'ovl_a' / 'ovl_b'
+    for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'config', 'symbols.txt')):
+        p = line.split('#')[0].split()
+        if len(p) >= 2:
+            sp, _, a = p[0].rpartition(':')
+            if a.startswith('0x'):
+                spaces.setdefault(sp or None, {})[int(a, 16)] = p[1]
+    names = spaces.get(None, {})
+    sorted_sp = {k: sorted(v) for k, v in spaces.items()}
+
+    def func_at(loc):
+        sp, a = None, loc + ROM_BASE
+        for oname, lo, hi, vma in g.cfg['overlays']:
+            if lo <= loc < hi:
+                sp, a = (oname if oname in spaces else None), vma + loc - lo
+        keys = sorted_sp.get(sp, [])
+        k = bisect.bisect_right(keys, a) - 1
+        return spaces[sp][keys[k]] if k >= 0 else None
+
+    pool_users = {}
+    for loc, v in g.pools.items():
+        pool_users.setdefault(v, set()).add(func_at(loc))
+    data_users = {}
+    for o, (kind, t) in g.dptr.items():
+        data_users.setdefault(t, set()).add(o)
+    dl = sorted(g.dlabel)
+
+    def users(off, depth=0):
+        u = {x for x in pool_users.get(off + ROM_BASE, ()) if x}
+        if u or depth > 1:
+            return u
+        for o in data_users.get(off, ()):
+            k = bisect.bisect_right(dl, o) - 1
+            if k >= 0:
+                u |= users(dl[k], depth + 1)
+        return u
+
+    covered = sorted((o, o + s) for o, s, t, n in out)
+    cuts = sorted(set(dl) | {a for a, b in covered} | {b for a, b in covered} | {len(data)})
+    ptrs = sorted(g.dptr)
+    res = []
+    for a, b in zip(cuts, cuts[1:]):
+        if a < g.code_end or b - a <= gen_asm.SMALL_DATA:
+            continue
+        k = bisect.bisect_right(covered, (a, len(data) + 1)) - 1
+        if k >= 0 and covered[k][0] <= a < covered[k][1]:
+            continue                                   # inside an asset
+        if not (a <= 0x1E00000):
+            continue
+        i = bisect.bisect_left(ptrs, a - 3)
+        if i < len(ptrs) and ptrs[i] < b:
+            continue                                   # holds pointers: stays symbolic
+        piece = data[a:b]
+        if piece.count(0) + piece.count(0xFF) == len(piece):
+            continue                                   # fill
+        u = sorted(users(a))
+        sym = names.get(a + ROM_BASE, '')
+        if sym and not sym.startswith('gUnk'):
+            name, u = 'tables/%s' % sym, ['see config/symbols.txt']   # (ARM code shares literal pools)
+        elif 0x850948 <= a < 0x857000:
+            name = 'audio/tables/%06x' % a
+        elif u:
+            name = 'tables/%s/%06x' % (u[0], a)
+        else:
+            name = 'tables/unreferenced/%06x' % a
+        TABLE_USERS[name] = u
+        res.append((a, b - a, 'table', name))
+    return res
+
+
+TABLE_USERS = {}
 
 
 def collect(g, data):
@@ -384,7 +463,11 @@ def write(out):
         if name in seen:
             name = '%s_%06x' % (name, off)
         seen[name] = off
-        lines.append('0x%06X 0x%06X %-8s %s' % (off, size, typ, name))
+        note = ''
+        if typ == 'table':
+            u = TABLE_USERS.get(name.rsplit('_', 1)[0] if name not in TABLE_USERS else name)
+            note = '   # used by: %s' % (', '.join(u) if u else 'nothing found')
+        lines.append('0x%06X 0x%06X %-8s %s%s' % (off, size, typ, name, note))
     print('\n'.join(lines))
     tot = sum(s for o, s, t, n in out)
     by = {}

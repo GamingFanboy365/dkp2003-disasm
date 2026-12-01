@@ -39,7 +39,7 @@ with `.incbin`.
 
 ## Assets: graphics, levels and audio
 
-`config/assets.txt` lists 1841 assets (about 11.8 MB, 96% of the ROM)
+`config/assets.txt` lists 1983 assets (about 12.0 MB, 97% of the ROM)
 found from the game's own tables: the level headers at `0x087146C0`, the track
 records at `0x08051D40`, the sprite table at `0x08713650`, the instrument
 definitions of the sound bank, and front-end graphics found with an mGBA DMA
@@ -69,6 +69,7 @@ offsets, sizes and types.
 | Front-end text (1) | `text/frontend.txt` | all menu and dialogue text, one string per line, plus the six language tables (below) |
 | Tilemaps (2) | `*.bin` | front-end BG tilemaps |
 | Fonts (3) | `graphics/fonts/*.png` + `*.json` | the front end's small and medium fonts (one sprite frame per ASCII character 33–126) and the NAME screen's big letters |
+| Tables (139) | `tables/<user>/<offset>.txt`, `tables/<name>.txt` | every other pointer-free data block, as hex, named after the code that uses it (or its symbol); the header lists all its users. The field meanings of most are not worked out |
 | Intro movies (2) | `movies/*.png` + `*.json` | the boot movies (below): every frame of 240 × 160, one below the other, in the movie's palette |
 | Track-select icons (24) | `levels/tracks/NN_icons.s` | where each course's theme icons sit on the track-select map, one `map_icon x, y` each |
 
@@ -387,6 +388,16 @@ headless mGBA harness that reproduces it from power-on and verifies the fix.
 
 ## Status / TODO
 
+Where the disassembly stands (measured; `make compare` is the reference):
+
+| | |
+|---|---|
+| Matching build | byte-identical (`dkp.gba: OK`), and shiftable |
+| Functions | all 898 found and named (some names are still guesses) |
+| ROM identified | 99.9%: 0.24 MB of code, 11.95 MB in 1983 assets (including the named tables), the rest symbolic data; 14 KB still raw (the SDK debug font, the audio error strings, zero fill, the header's logo area, a few audio tables and two untraced code fragments) |
+| Field meanings | open for most of the `tables/` blocks and a few level fields |
+| C decompilation | not a goal: the assembly, names and docs are the reference |
+
 * Data pointers are found with heuristics, because 8bpp graphics are full of
   words that look like ROM addresses. The test covers the boot movie, the menus
   and one track (Steamy Swoop) including items and sound; other tracks, boss
@@ -397,9 +408,8 @@ headless mGBA harness that reproduces it from power-on and verifies the fix.
 * A few areas are still emitted as bytes: undecoded parts of the ARM audio
   engine (computed `sub pc, pc, #imm` dispatch) and some small gaps.
 * Every level data block is decoded, but some fields' meanings are still open
-  (the horizon maps' cells, a few AI path and point values; see
-  [`docs/levels.md`](docs/levels.md)).
-* Music sequences are decoded (MIDI export) but still `.incbin` in the build.
+  (`horizon_c`, the boss levels' horizon cells, a few AI path and point
+  values; see [`docs/levels.md`](docs/levels.md)).
 
 ## License
 

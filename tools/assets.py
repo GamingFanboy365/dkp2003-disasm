@@ -56,7 +56,7 @@ SRC = os.path.join(ROOT, 'assets')
 OUT = os.path.join(ROOT, 'build', 'assets')
 EXT = {'pal': '.pal', 'tiles4': '.png', 'tiles8': '.png', 'rsprite': '.png', 'sample': '.wav',
        'gfx': '.bin', 'bin': '.bin',
-       'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png', 'track': '.txt', 'tiles8n': '.png', 'hblocks': '.txt'}
+       'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png', 'track': '.txt', 'tiles8n': '.png', 'hblocks': '.txt', 'table': '.txt'}
 TILES_PER_ROW = 16
 
 
@@ -66,6 +66,17 @@ def load_manifest():
         p = l.split('#')[0].split()
         if len(p) == 4:
             out.append((int(p[0], 0), int(p[1], 0), p[2], p[3]))
+    return out
+
+
+def table_notes():
+    """name -> the '# used by:' note find_assets.py left on a table's manifest line."""
+    out = {}
+    for l in open(MANIFEST):
+        if '# used by:' in l:
+            p = l.split('#')[0].split()
+            if len(p) == 4:
+                out[p[3]] = l.split('# used by:')[1].strip()
     return out
 
 
@@ -325,6 +336,14 @@ def extract(rom_path):
             for k in range(size // 8):
                 lines.append('\tmap_icon %3d, %3d' % struct.unpack_from('<ii', rom, off + 8 * k))
             open(path, 'w').write('\n'.join(lines) + '\n')
+        elif typ == 'table':
+            users = table_notes().get(name, '')
+            lines = ['# %s: 0x%X bytes at ROM 0x%06X, raw (the meaning of the fields is not worked out)' % (name, size, off),
+                     '# used by: %s' % (users or 'nothing found'),
+                     '# one line per 16 bytes, hex; the build packs the bytes back in order', '']
+            for k in range(0, size, 16):
+                lines.append(' '.join('%02X' % b for b in data[k:k + 16]))
+            open(path, 'w').write('\n'.join(lines) + '\n')
         elif typ == 'hblocks':
             import blocks
             open(path, 'w').write(blocks.hblocks_to_text(data, name))
@@ -497,6 +516,11 @@ def build():
             counts = [m['tiles'] for m in meta['frames']]
             w, h, px = png_read(src)
             data = rare_sprite.build(meta, rare_sprite.from_pixels(counts, w, h, px, src))
+        elif typ == 'table':
+            try:
+                data = bytes(int(v, 16) for line in open(src) for v in line.split('#')[0].split())
+            except ValueError as e:
+                raise SystemExit('%s: %s' % (os.path.relpath(src, ROOT), e))
         elif typ == 'hblocks':
             import blocks
             data = blocks.hblocks_from_text(open(src).read(), os.path.relpath(src, ROOT))
