@@ -12,6 +12,7 @@ OBJCOPY  := $(PREFIX)objcopy
 ASFLAGS  := -mcpu=arm7tdmi -I .
 LDFLAGS  := -T ld_script.ld -Map $(ROM:.gba=.map) --no-warn-rwx-segments
 
+.DEFAULT_GOAL := all
 include objects.mk
 
 # asm/*.s, data/*.s, ld_script.ld and objects.mk are generated from the ROM
