@@ -39,7 +39,7 @@ with `.incbin`.
 
 ## Assets: graphics, levels and audio
 
-`config/assets.txt` lists 1437 assets (about 11.3 MB, 92% of the ROM)
+`config/assets.txt` lists 1798 assets (about 11.7 MB, 95% of the ROM)
 found from the game's own tables: the level headers at `0x087146C0`, the track
 records at `0x08051D40`, the sprite table at `0x08713650`, the instrument
 definitions of the sound bank, and front-end graphics found with an mGBA DMA
@@ -61,10 +61,12 @@ offsets, sizes and types.
 | Camera and autopilot points (84) | `levels/NN/camera*.s`, `autopilot*.s` | one `path_point x, y, z, next, a, b` per point |
 | Tables (4) | `*.s` | level headers, track records, sprite table, with symbolic pointers |
 | Sprites (418) | `*.png` + `*.json` | Rare's sprite containers, decoded (below): one indexed PNG sprite sheet per set, colour 0 transparent, in the set's palette |
+| Music tracks (215) | `audio/songs/song_NN_track_TT.txt` | every track of the 28 songs, one sequencer command per line (`tempo`, `wait`, `on`, `off`, `ctrl`, `prog`, `bend`, `end`; [`tools/music.py`](tools/music.py)); `audio/music/*.mid` are a listen-only view |
 | Audio samples (343) | `*.wav` | 8-bit mono PCM at the sample's own rate (8000–48000 Hz) |
 | Animation scripts (1) | `graphics/sprites/anims.s` | every sprite animation, written with `anim_*` macros (frames, delay, goto, stop); three of them are unused |
 | Front-end text (1) | `text/frontend.txt` | all menu and dialogue text, one string per line, plus the six language tables (below) |
 | Tilemaps (2) | `*.bin` | front-end BG tilemaps |
+| Fonts (3) | `graphics/fonts/*.png` + `*.json` | the front end's small and medium fonts (one sprite frame per ASCII character 33–126) and the NAME screen's big letters |
 | Intro movies (2) | `movies/*.png` + `*.json` | the boot movies (below): every frame of 240 × 160, one below the other, in the movie's palette |
 | Track-select icons (24) | `levels/tracks/NN_icons.s` | where each course's theme icons sit on the track-select map, one `map_icon x, y` each |
 

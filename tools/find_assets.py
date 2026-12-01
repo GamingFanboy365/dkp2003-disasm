@@ -118,7 +118,7 @@ FRONTEND_SCREENS = [
 DEBUG_MENU = [(0x053850, 'palette', 'pal', 0x200), (0x05F692, 'beach_tiles', 'tiles8', None),
               (0x1B8044, 'beach_tilemap', 'gfx', 0x500)]
 
-POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie')
+POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track')
 SAMPLE_RATES = (8000, 11025, 12000, 13379, 14000, 16000, 22050, 32000, 44100, 48000)
 
 
@@ -187,6 +187,21 @@ def collect(g, data):
                 add(p, 'levels/%02d/%s' % (L, fname), typ, grid.size(data, p))
             else:
                 add(p, 'levels/%02d/%s' % (L, fname), typ)
+    # the boss levels (17-20, 26-33) all use one set of checkpoints, edges,
+    # flyby and camera paths (0x819AF4, named under level 17); the ROM also
+    # holds 11 identical copies of that set that nothing points to
+    set_lo = 0x819AF4
+    parts = sorted((o, n, t) for o, (n, s, t) in assets.items() if n.startswith('levels/17/') and o >= set_lo
+                   and t in ('aipath', 'checkpoints', 'edges', 'flyby', 'points'))
+    sizes = {o: {'aipath': aipath.size, 'checkpoints': checkpoints.size, 'edges': edges.size, 'flyby': flyby.size,
+                 'points': points.size}[t](data, o) for o, n, t in parts}
+    set_hi = max(o + sizes[o] for o, n, t in parts)
+    k = data.find(data[set_lo:set_hi])
+    while k >= 0:
+        if k != set_lo:
+            for o, n, t in parts:
+                add(k + o - set_lo, 'levels/boss_unused_copies/%06x/%s' % (k, n.split('/')[-1]), t, sizes[o])
+        k = data.find(data[set_lo:set_hi], k + 1)
     # the 4 x 4-tile blocks the ground maps are made of (tools/blocks.py)
     grounds = [o for o, (n, s, t) in assets.items() if n.endswith('/ground') and t == 'grid']
     add(0x1136E0, 'levels/ground_blocks', 'blocks', blocks.size(data, grounds))
@@ -223,6 +238,19 @@ def collect(g, data):
         for k, m in enumerate(maps):
             add(m, d + 'tilemap' + ('_%d' % (k + 1) if k else ''), 'gfx', 4 + 2 * u16(m) * u16(m + 2))
         add(pal, d + 'palette', 'pal', 0x200)
+    # the music: every track of the 28 songs (tools/music.py)
+    import music
+    for k in range(u32(music.SONG_COUNT)):
+        rec = u32(music.SONG_TABLE + 4 * k) - ROM_BASE
+        ntracks, _, tlist = struct.unpack_from('<3I', data, rec)
+        for t in range(ntracks):
+            o = u32(tlist - ROM_BASE + 4 * t) - ROM_BASE
+            add(o, 'audio/songs/song_%02d_track_%02d' % (k, t), 'track', music.track_size(data, o))
+    # front-end fonts: Rare sprite containers with one frame per character
+    # (ASCII 33..126 for the first two; the NAME screen's big letters, each
+    # followed by its shadow, for the third)
+    for off, name in ((0x6438A0, 'font_small'), (0x6453B0, 'font_medium'), (0x648360, 'font_name_entry')):
+        add(off, 'graphics/fonts/' + name, 'rsprite')
     # the intro movies (tools/movie.py)
     for off, name in movie.MOVIES:
         add(off, 'movies/' + name, 'movie', movie.parse(data[off:])[3])

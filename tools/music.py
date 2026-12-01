@@ -105,6 +105,76 @@ def to_midi(division, tracks):
     return head + b''.join(chunks)
 
 
+# --- tracks as text (assets/audio/songs/*.txt), one command per line ---
+#   tempo <us per quarter>    wait <ticks>         end
+#   on <ch> <note> <vel>      off <ch> <note> <vel>
+#   ctrl <ch> <ctrl> <value>  prog <ch> <program>  bend <ch> <value 0..65535>
+# A wait is written in as few bytes as it needs (as in every original track).
+TEXT_CMDS = {0: 'tempo', 5: 'on', 6: 'off', 7: 'ctrl', 8: 'prog', 10: 'bend', 11: 'end'}
+
+
+def track_size(rom, off):
+    i = off
+    while True:
+        c = rom[i]
+        if c not in ARGS:
+            raise ValueError('unknown command %02X at 0x%06X' % (c, i))
+        i += 1 + ARGS[c]
+        if c == 11:
+            return i - off
+
+
+def track_to_text(data, title):
+    out = ['# %s (tools/music.py describes the commands; ticks: 384 per quarter note)' % title, '']
+    i = 0
+    while i < len(data):
+        c = data[i]
+        a = data[i + 1:i + 1 + ARGS[c]]
+        i += 1 + ARGS[c]
+        if c in (1, 2, 3):
+            out.append('wait %d' % int.from_bytes(a, 'little'))
+        elif c == 0:
+            out.append('tempo %d' % int.from_bytes(a, 'little'))
+        elif c == 10:
+            out.append('bend %d %d' % (a[0], a[1] | a[2] << 8))
+        else:
+            out.append(' '.join([TEXT_CMDS[c]] + [str(x) for x in a]))
+    return '\n'.join(out) + '\n'
+
+
+def track_from_text(text, path='track'):
+    names = {v: k for k, v in TEXT_CMDS.items()}
+    out = bytearray()
+    for ln, line in enumerate(text.split('\n'), 1):
+        line = line.split('#')[0].split()
+        if not line:
+            continue
+        try:
+            op, v = line[0], [int(x) for x in line[1:]]
+            if op == 'wait':
+                n = v[0]
+                k = 1 if n < 1 << 8 else 2 if n < 1 << 16 else 3
+                if n >= 1 << 24:
+                    raise ValueError('wait too long (split it)')
+                out += bytes([k]) + n.to_bytes(k, 'little')
+            elif op == 'tempo':
+                out += b'\x00' + v[0].to_bytes(3, 'little')
+            elif op == 'bend':
+                out += bytes([10, v[0]]) + v[1].to_bytes(2, 'little')
+            elif op in names:
+                c = names[op]
+                if len(v) != ARGS[c]:
+                    raise ValueError('%s takes %d values' % (op, ARGS[c]))
+                out += bytes([c] + v)
+            else:
+                raise ValueError('unknown command %r' % op)
+        except (ValueError, IndexError, OverflowError) as e:
+            raise SystemExit('%s:%d: %s' % (path, ln, e))
+    if not out or out[-1] != 11:
+        raise SystemExit('%s: a track must finish with "end"' % path)
+    return bytes(out)
+
+
 def main():
     rom = open(sys.argv[1], 'rb').read()
     outdir = sys.argv[2]

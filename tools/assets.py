@@ -56,7 +56,7 @@ SRC = os.path.join(ROOT, 'assets')
 OUT = os.path.join(ROOT, 'build', 'assets')
 EXT = {'pal': '.pal', 'tiles4': '.png', 'tiles8': '.png', 'rsprite': '.png', 'sample': '.wav',
        'gfx': '.bin', 'bin': '.bin',
-       'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png'}
+       'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png', 'track': '.txt'}
 TILES_PER_ROW = 16
 
 
@@ -325,6 +325,9 @@ def extract(rom_path):
             for k in range(size // 8):
                 lines.append('\tmap_icon %3d, %3d' % struct.unpack_from('<ii', rom, off + 8 * k))
             open(path, 'w').write('\n'.join(lines) + '\n')
+        elif typ == 'track':
+            import music
+            open(path, 'w').write(music.track_to_text(data, name))
         elif typ == 'blocks':
             import blocks
             open(path, 'w').write(blocks.to_text(data, name))
@@ -486,6 +489,9 @@ def build():
             counts = [m['tiles'] for m in meta['frames']]
             w, h, px = png_read(src)
             data = rare_sprite.build(meta, rare_sprite.from_pixels(counts, w, h, px, src))
+        elif typ == 'track':
+            import music
+            data = music.track_from_text(open(src).read(), os.path.relpath(src, ROOT))
         elif typ == 'blocks':
             import blocks
             data = blocks.from_text(open(src).read(), os.path.relpath(src, ROOT))

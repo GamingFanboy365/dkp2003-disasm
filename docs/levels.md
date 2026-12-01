@@ -69,7 +69,13 @@ only way on. At a branch, `racer_ai_drive` picks a link at random with the
 weights as odds (25, 55, 125, 200 occur).
 
 The boss levels each have their own copy of a 188-node path, followed by
-0x1B14 bytes that nothing points to.
+0x1B14 bytes that nothing points to. Those are copies of the boss levels'
+shared data set: an empty reverse path, checkpoints, the four track edges,
+flyby, camera and autopilot paths, byte-identical to the set at
+`0x08819AF4` that all twelve boss level headers point to (named under
+level 17). So each boss level was probably meant to have its own; `make
+extract` writes the 11 unused copies to
+`assets/levels/boss_unused_copies/<offset>/`.
 
 Checked in mGBA: with every node of Steamy Swoop's path moved 300 units
 along x, the CPU racers fly about 300 units off to the side, and the player,
