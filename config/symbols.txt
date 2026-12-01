@@ -1064,3 +1064,9 @@ ovl_b:0x03004DA0 ovl_b_hblank       # hblank: BG2/BG3 affine registers and backd
 0x0885003C gBossShotSpeed           # weaponboss_fire: 8 x 3 s32, by the firing character's +0x70 and the difficulty (gGameSetup+0x14); speed = 2 * value
 0x0884E25C gRaceStartCamPos         # camera_race_start: 9 x {x, y, z} in the player's frame (camera/race_start, tools/startcam.py)
 0x0884E2C8 gRaceStartCamLook        # camera_race_start: 9 x {pitch, yaw, third} view angles
+0x0863FDD8 gFontBig                 # font record {sprites, palette, glyphs, u16 line height 25, u16 space 10}: the NAME screen's big letters (tools/glyphs.py)
+0x0863FDE8 gFontMedium              # font record: medium font, line height 14, space 8
+0x0863FDF8 gFontSmall               # font record: small font, line height 10, space 5
+0x0863FE08 gFontBigGlyphs           # 78 x {frame, width} by front-end character code
+0x0863FEA4 gFontMediumGlyphs
+0x0863FF40 gFontSmallGlyphs

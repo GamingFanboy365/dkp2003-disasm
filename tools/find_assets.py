@@ -125,7 +125,7 @@ FRONTEND_UNREFERENCED_PALETTES = ([0x055650 + 0x200 * k for k in range(3)] + [0x
 DEBUG_MENU = [(0x053850, 'palette', 'pal', 0x200), (0x05F692, 'beach_tiles', 'tiles8', None),
               (0x1B8044, 'beach_tilemap', 'gfx', 0x500)]
 
-POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track', 'tiles8n', 'hblocks', 'table', 's32list', 'steps', 'motion', 'odds', 'bossshot', 'startcam')
+POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track', 'tiles8n', 'hblocks', 'table', 's32list', 'steps', 'motion', 'odds', 'bossshot', 'startcam', 'glyphs')
 SAMPLE_RATES = (8000, 11025, 12000, 13379, 14000, 16000, 22050, 32000, 44100, 48000)
 
 
@@ -385,6 +385,11 @@ def collect(g, data):
     # followed by its shadow, for the third)
     for off, name in ((0x6438A0, 'font_small'), (0x6453B0, 'font_medium'), (0x648360, 'font_name_entry')):
         add(off, 'graphics/fonts/' + name, 'rsprite')
+    # their font records (gFontBig/Medium/Small): palette and glyph table (tools/glyphs.py)
+    import glyphs
+    for pal, tab, name in ((0x63FDA0, 0x63FE08, 'font_name_entry'), (0x63FD80, 0x63FEA4, 'font_medium'), (0x63FD60, 0x63FF40, 'font_small')):
+        add(pal, 'graphics/fonts/%s_palette' % name, 'pal', 0x20)
+        add(tab, 'graphics/fonts/%s_glyphs' % name, 'glyphs', glyphs.SIZE)
     # the intro movies (tools/movie.py)
     for off, name in movie.MOVIES:
         add(off, 'movies/' + name, 'movie', movie.parse(data[off:])[3])

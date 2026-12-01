@@ -56,7 +56,7 @@ SRC = os.path.join(ROOT, 'assets')
 OUT = os.path.join(ROOT, 'build', 'assets')
 EXT = {'pal': '.pal', 'tiles4': '.png', 'tiles8': '.png', 'rsprite': '.png', 'sample': '.wav',
        'gfx': '.bin', 'bin': '.bin',
-       'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png', 'track': '.txt', 'tiles8n': '.png', 'hblocks': '.txt', 'table': '.txt', 'charinfo': '.s', 's32list': '.txt', 'steps': '.txt', 'motion': '.txt', 'odds': '.txt', 'bossshot': '.txt', 'startcam': '.txt'}
+       'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png', 'track': '.txt', 'tiles8n': '.png', 'hblocks': '.txt', 'table': '.txt', 'charinfo': '.s', 's32list': '.txt', 'steps': '.txt', 'motion': '.txt', 'odds': '.txt', 'bossshot': '.txt', 'startcam': '.txt', 'glyphs': '.txt'}
 TILES_PER_ROW = 16
 
 
@@ -348,6 +348,11 @@ def extract(rom_path):
         elif typ == 'odds':
             import odds
             open(path, 'w').write(odds.odds_to_text(rom, off, name, odds.ODDS_WHAT[name.split('odds_', 1)[1]]))
+        elif typ == 'glyphs':
+            import glyphs
+            what = {'font_name_entry': 'the big letters (gFontBig)', 'font_medium': 'the medium font (gFontMedium)',
+                    'font_small': 'the small font (gFontSmall)'}[name.split('/')[-1][:-len('_glyphs')]]
+            open(path, 'w').write(glyphs.to_text(rom, off, name, what))
         elif typ == 'startcam':
             import startcam
             open(path, 'w').write(startcam.to_text(rom, off, name))
@@ -546,6 +551,9 @@ def build():
         elif typ == 'odds':
             import odds
             data = odds.odds_from_text(open(src).read(), os.path.relpath(src, ROOT))
+        elif typ == 'glyphs':
+            import glyphs
+            data = glyphs.from_text(open(src).read(), os.path.relpath(src, ROOT))
         elif typ == 'startcam':
             import startcam
             data = startcam.from_text(open(src).read(), os.path.relpath(src, ROOT))

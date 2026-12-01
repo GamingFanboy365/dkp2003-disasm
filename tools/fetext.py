@@ -12,10 +12,12 @@ String:
                    each other directly)
   pad              strings start on even addresses (a 0x00 byte)
 
-Character codes: 0x01 '!', 0x02 ''', 0x04 ',', 0x06 '.', 0x07-0x10 '0'-'9',
-0x13 '?', 0x14-0x2D 'A'-'Z', 0x2E-0x47 'a'-'z', 0x4B 'ç', 0x4C 'ñ',
-0x4F ' ', 0x50 new line.  Others (0x03, 0x05, 0x11, 0x12, 0x48, 0x49,
-0x4A, 0x4D, ...) are written {XX}; "{48}KP{49}" is a spacer in the credits.
+Character codes: 0x01 '!', 0x02 ''', 0x03 '+', 0x04 ',', 0x05 '-', 0x06 '.',
+0x07-0x10 '0'-'9', 0x11 ':', 0x12 ';', 0x13 '?', 0x14-0x2D 'A'-'Z', 0x2E-0x47
+'a'-'z', 0x4B 'ç', 0x4C 'ñ', 0x4F ' ', 0x50 new line (from the fonts' glyph
+tables, tools/glyphs.py). Others are written {XX}: 0x48 and 0x49 are drawn
+as '{' and '}' (so the credits' "{48}KP{49}" spacer shows as "{KP}"); 0x00,
+0x4A-0x4D have no glyph, so 'ç' and 'ñ' show as gaps.
 
 Text file (assets/text/frontend.txt): one string per line,
 "NNN: text" with \\n = new line and \\p = next page; then each table as
@@ -26,7 +28,7 @@ import struct
 TABLES, ENTRIES = 6, 183
 END, SPACE, NEWLINE = 0x4E, 0x4F, 0x50
 
-CHARS = {0x01: '!', 0x02: "'", 0x04: ',', 0x06: '.', 0x13: '?', 0x4B: 'ç', 0x4C: 'ñ', SPACE: ' '}
+CHARS = {0x01: '!', 0x02: "'", 0x03: '+', 0x04: ',', 0x05: '-', 0x06: '.', 0x11: ':', 0x12: ';', 0x13: '?', 0x4B: 'ç', 0x4C: 'ñ', SPACE: ' '}
 for i in range(10):
     CHARS[0x07 + i] = chr(ord('0') + i)
 for i in range(26):
@@ -88,7 +90,7 @@ def parse(rom, off, size):
 def to_text(tables, strings, labels):
     out = ['# Front-end text (tools/fetext.py has the format).',
            '# "NNN: text": \\n = new line, \\p = next page, {XX} = a code with no',
-           '# known character.  Characters: A-Z a-z 0-9 ! \' , . ? ç ñ and space.',
+           '# known character.  Characters: A-Z a-z 0-9 ! \' + , - . : ; ? ç ñ and space.',
            '# Each [table] lists, for each of its 183 entries, a string number.',
            '']
     for k, pages in enumerate(strings):
