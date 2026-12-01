@@ -4,6 +4,11 @@ A matching disassembly of the 2003 prototype build of Rare's *Diddy Kong Pilot*
 for the Game Boy Advance.  `make compare` rebuilds a ROM that is byte-identical
 to the original.
 
+**Status:** byte-identical and shiftable build; all 903 function entries
+named; 99.9% of the ROM identified (code, 1983 assets and named tables; the
+13.6 KB left raw is named or explained). Still open: what many table fields
+mean. Details under [Status / TODO](#status--todo).
+
 This repository holds only our own work: the analyzer and generator, the names
 and notes, the documentation and the patches. The assembly itself (`asm/*.s`,
 `data/`, `ld_script.ld`, `objects.mk`) is a translation of the game, so it is
@@ -394,7 +399,7 @@ Where the disassembly stands (measured; `make compare` is the reference):
 |---|---|
 | Matching build | byte-identical (`dkp.gba: OK`), and shiftable |
 | Functions | all 903 entries found and named (some names are still guesses); no branch is left as raw bytes |
-| ROM identified | 99.9%: 0.24 MB of code, 11.95 MB in 1983 assets (including the named tables), the rest symbolic data; 13.6 KB still raw (the SDK debug font, the audio error strings, zero fill, the header's logo area, and a few audio tables) |
+| ROM identified | 99.9%: 0.24 MB of code, 11.95 MB in 1983 assets (including the named tables), the rest symbolic data; 13.6 KB left raw, all named or explained (the SDK debug font `gDebugFont`, the audio error strings, zero fill and the header's logo area) |
 | Field meanings | open for most of the `tables/` blocks and a few level fields |
 | C decompilation | not a goal: the assembly, names and docs are the reference |
 
