@@ -417,6 +417,12 @@ Where the disassembly stands (measured; `make compare` is the reference):
   (`horizon_c`, the boss levels' horizon cells, a few AI path and point
   values; see [`docs/levels.md`](docs/levels.md)).
 
+## Wiki articles
+
+[`wiki/`](wiki/) holds MediaWiki articles on the game's characters, teams,
+items, courses, cups and modes (one per file, with a general and a technical
+section), written from this research for reuse on game wikis.
+
 ## License
 
 Everything in this repository is released under CC0 1.0 Universal (public
