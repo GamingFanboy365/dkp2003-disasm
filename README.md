@@ -39,7 +39,7 @@ with `.incbin`.
 
 ## Assets: graphics, levels and audio
 
-`config/assets.txt` lists 1404 assets (about 11.2 MB, 91% of the ROM)
+`config/assets.txt` lists 1437 assets (about 11.3 MB, 92% of the ROM)
 found from the game's own tables: the level headers at `0x087146C0`, the track
 records at `0x08051D40`, the sprite table at `0x08713650`, the instrument
 definitions of the sound bank, and front-end graphics found with an mGBA DMA
@@ -80,7 +80,8 @@ assets/graphics/sprites/     sprite sheets NNN.png + NNN.json (sprite table entr
                              NNN_2.png, NNN_3.png, … (sets stored right after it: the
                              smaller level-of-detail versions), NNN_palette.pal,
                              sprite_table.s
-assets/graphics/frontend/    menu tilesets (PNG) and tilemaps
+assets/graphics/frontend/    one folder per full-screen picture (credits, Cranky, logos, menu
+                             backgrounds, boss win): tiles, tilemap(s), palette and preview.png
 assets/audio/samples/        NNN_<rate>hz.wav, in ROM order
 assets/levels/ground_blocks.txt   the ground blocks
 assets/movies/               intro_nintendo, intro_rareware (PNG + JSON)

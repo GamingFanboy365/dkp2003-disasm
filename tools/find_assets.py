@@ -91,8 +91,25 @@ TRACK_FIELDS = {0x0C: ('palette', 'pal'), 0x10: ('sky', 'pal'), 0x14: ('map', 'r
                 0x28: ('icons', 'icons')}
 
 # from the DMA survey (tools/emu): front-end tilesets (offset of the u16 count)
-FRONTEND_TILESETS = [(0x081D02, 4), (0x0A698E, 4), (0x0AE810, 4), (0x0AFD52, 8)]
-FRONTEND_TILEMAPS = [0x1B885C, 0x1BEF14]
+FRONTEND_TILESETS = [(0x0A698E, 4), (0x0AE810, 4), (0x102A54, 8)]
+# full-screen front-end pictures, from the code that loads them (pal_load,
+# and DMA of a tileset whose u16 tile count precedes it and of 32 x 20 maps
+# with a u16 width, height header): name, tileset (at its count), bpp,
+# tilemaps (at their header), palette (256 colours)
+FRONTEND_SCREENS = [
+    ('credits_kongs', 0x08CB86, 8, [0x1B9260], 0x054850),     # fe_credits_screen, by team
+    ('credits_cranky', 0x085C04, 8, [0x1B8D5C], 0x054650),
+    ('credits_krem', 0x093308, 8, [0x1B9764], 0x054A50),
+    ('cranky', 0x081D02, 4, [0x1B8858], 0x054450),            # fe_cranky (his cabin)
+    ('logo_nintendo', 0x0E1ADE, 4, [0x2934F4], 0x05A650),     # fe_credits (the unused logo intro)
+    ('logo_rare', 0x0E2AC0, 4, [0x2939F8], 0x05A850),
+    ('boss_win', 0x104D56, 8, [0x1BC700, 0x1BCC04], 0x055450),  # fe_boss_win, fe_cups_win2: sky layers
+    ('menu_leaves', 0x0AFD52, 8, [0x1BEF10], 0x055C50),       # fe_load_bg_palettes
+    ('menu_girders', 0x0B4D54, 8, [0x1BF414], 0x055E50),
+    ('menu_lava', 0x0B9D16, 8, [0x1BF918], 0x056050),
+    ('podium', None, None, [0x1B9C68, 0x1BA16C, 0x1BA670], 0x054C50),   # fe_cups_win (its tiles: raw)
+    ('spotscreen', None, None, [], 0x055050),                 # fe_spotscreen, fe_spotscreen2
+]
 # the unused debug menu (dbg_setup_screen, from its DMA transfers in mGBA):
 # the beach title background (8bpp, BG1) with its palette and 32x20 map.
 # The game copies 0x800 bytes of map (0x300 past its end) and 8 KB of font
@@ -199,8 +216,13 @@ def collect(g, data):
     for off, bpp in FRONTEND_TILESETS:
         n = u16(off)
         add(off, 'graphics/frontend/tiles_%06x' % off, 'tiles%d' % bpp, 2 + n * 32 * (bpp // 4))
-    for off in FRONTEND_TILEMAPS:
-        add(off, 'graphics/frontend/tilemap_%06x' % off, 'gfx', 0x800)
+    for name, toff, bpp, maps, pal in FRONTEND_SCREENS:
+        d = 'graphics/frontend/%s/' % name
+        if toff is not None:
+            add(toff, d + 'tiles', 'tiles%d' % bpp, 2 + u16(toff) * 32 * (bpp // 4))
+        for k, m in enumerate(maps):
+            add(m, d + 'tilemap' + ('_%d' % (k + 1) if k else ''), 'gfx', 4 + 2 * u16(m) * u16(m + 2))
+        add(pal, d + 'palette', 'pal', 0x200)
     # the intro movies (tools/movie.py)
     for off, name in movie.MOVIES:
         add(off, 'movies/' + name, 'movie', movie.parse(data[off:])[3])

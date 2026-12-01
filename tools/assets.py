@@ -375,6 +375,11 @@ def extract(rom_path):
             if name.endswith('_tilemap'):
                 bg_preview(rom, by_name, name, data)
         count[typ] = count.get(typ, 0) + 1
+    # the front-end pictures composed (a view: the build does not use them)
+    import find_assets
+    for name, toff, bpp, maps, pal in find_assets.FRONTEND_SCREENS:
+        if toff is not None and maps:
+            screen_preview(rom, toff, bpp, maps, pal, os.path.join(SRC, 'graphics/frontend', name, 'preview.png'))
     # the music as standard MIDI files (a view: the build does not use them)
     import music
     mdir = os.path.join(SRC, 'audio', 'music')
@@ -418,6 +423,38 @@ def bg_preview(rom, by_name, name, tilemap):
     vw = min(w, 240)                       # the visible screen width
     px = [px[y * w + x] for y in range(h) for x in range(vw)]
     png_write(os.path.join(SRC, base + '_preview.png'), vw, h, px, pal_rgb(rom[po:po + ps]))
+
+
+def screen_preview(rom, toff, bpp, maps, pal, path):
+    """A front-end picture composed from its tileset, tilemap(s) (u16 width,
+    height, entries; the first map on top) and palette: 240 x 160, a preview
+    only (not read back)."""
+    n = struct.unpack_from('<H', rom, toff)[0]
+    ts = 32 if bpp == 4 else 64
+    tiles = rom[toff + 2:toff + 2 + n * ts]
+    px = [0] * (240 * 160)
+    for m in reversed(maps):
+        w, h = struct.unpack_from('<HH', rom, m)
+        for i in range(w * h):
+            tx, ty = i % w, i // w
+            if tx >= 30 or ty >= 20:
+                continue
+            e = struct.unpack_from('<H', rom, m + 4 + 2 * i)[0]
+            t, hf, vf, bank = e & 0x3FF, e & 0x400, e & 0x800, e >> 12
+            tb = tiles[ts * t:ts * t + ts]
+            if len(tb) < ts:
+                continue
+            for y in range(8):
+                for x in range(8):
+                    c = tb[y * 8 + x] if bpp == 8 else (tb[y * 4 + x // 2] >> (4 * (x & 1))) & 15
+                    if not c:
+                        continue
+                    if bpp == 4:
+                        c += 16 * bank
+                    sx, sy = (7 - x if hf else x), (7 - y if vf else y)
+                    px[(ty * 8 + sy) * 240 + tx * 8 + sx] = c
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    png_write(path, 240, 160, px, pal_rgb(rom[pal:pal + 0x200]))
 
 
 # ------------------------------------------------------------------- build --
