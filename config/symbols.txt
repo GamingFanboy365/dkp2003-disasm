@@ -759,6 +759,8 @@
 0x080145D8 fe_title_draw            # title screen drawing (fe_title_process); the code up to 0x08015C38 is one function that reaches its own parts with far bl:
 0x08014F16 fe_title_draw_14F16      # (part of fe_title_draw)
 0x08014F34 fe_title_draw_14F34      # (part of fe_title_draw)
+0x08014FA6 fe_title_draw_14FA6      # (part of fe_title_draw; reached by bl used as a long branch)
+0x08014FA8 fe_title_draw_14FA8      # (part of fe_title_draw; reached by bl used as a long branch)
 0x08015010 fe_title_draw_15010      # (part of fe_title_draw)
 0x08015022 fe_title_draw_15022      # (part of fe_title_draw)
 0x0801502A fe_title_draw_1502A      # (part of fe_title_draw)
@@ -920,11 +922,13 @@
 0x0800E6A8 comp_on_hit              # react_comp_player: sound 0xF1, racer_flash_palette (as player_on_hit)
 0x0800E740 comp_stun                # (obj, a, b, chance): AI stunned (ai+0x11C..0x138; TNT barrel: 60, 60, 0); with chance, a random roll per difficulty (gGameSetup+0x14) ends it early
 0x0800E820 comp_finish              # stop the engine sound, racer flag 0x8000 (as racer_finish)
+0x08024D10 act_player_boss_24D10   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
 0x08024E10 act_player_boss_24E10   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
 0x08024E2A act_player_boss_24E2A   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
 0x08024E38 act_player_boss_24E38   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
 0x08024E3C act_player_boss_24E3C   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
 0x08024E7A act_player_boss_24E7A   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x08024EBC act_player_boss_24EBC   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
 0x08024ECE act_player_boss_24ECE   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
 0x080256AE act_player_boss_256AE   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
 0x080256C8 act_player_boss_256C8   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
@@ -934,6 +938,10 @@
 0x08025794 act_player_boss_25794   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
 0x080257C6 act_player_boss_257C6   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
 0x0802585E act_player_boss_2585E   # (part of act_player_boss, 0x08024CF8 to its return; reached by bl used as a long branch)
+0x08025982 act_player_boss_25982   # (part of act_player_boss; reached only by bl used as a long branch, which tracing had missed)
+0x0802599C act_player_boss_2599C   # (part of act_player_boss; reached by bl used as a long branch)
+0x08025A0A act_player_boss_25A0A   # (part of act_player_boss; reached by bl used as a long branch)
+0x08025AAC act_player_boss_25AAC   # (part of act_player_boss; reached by bl used as a long branch)
 0x08025C78 player_boss_get_pos            # (&x, &z) from gPlayerBossAi (+0x5C, +0x64), as boss_get_pos
 0x08025C88 player_boss_start_invincible # weaponbossManager: invincibility in boss levels (palette pulse, jingle 0x10)
 0x08025CCC player_boss_on_hit       # sound 0xF1, racer_flash_palette; no caller

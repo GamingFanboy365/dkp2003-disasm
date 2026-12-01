@@ -54,6 +54,24 @@ class Gen:
         for o in self.jtables:
             if o not in self.sym:
                 self.sym[o] = '_%s' % self.vtag(o)
+        # targets of Thumb bl used as a long branch inside a function: give
+        # them a label too, so the bl stays symbolic (shiftable) instead of
+        # being emitted as raw bytes
+        for o, (size, th) in self.insns.items():
+            if not th or size != 4:
+                continue
+            h1, h2 = struct.unpack_from('<HH', rom.d, o)
+            if (h1 & 0xF800) != 0xF000 or (h2 & 0xF800) != 0xF800:
+                continue
+            d = ((h1 & 0x7FF) << 12) | ((h2 & 0x7FF) << 1)
+            if d & 0x400000:
+                d -= 0x800000
+            seg = rom.seg_of_rom(o)
+            t = seg.to_vma(o) + 4 + d
+            if seg.has_vma(t):
+                to = seg.to_rom(t)
+                if to in self.insns and to not in self.sym:
+                    self.sym[to] = '_%s' % self.vtag(to)
         self.globals = set(self.funcs)
         self.lma_refs = {}      # linker symbol -> (overlay, label): pointers into a load image
         self.ram_names = ram_names or {}

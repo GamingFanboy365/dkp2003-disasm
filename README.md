@@ -250,7 +250,7 @@ print through AGBPrint and then hit an undefined-instruction trap
 
 ### Names
 
-898 functions are disassembled and 898 have real names:
+903 function entries are disassembled (including parts of functions reached by `bl` used as a long branch) and all have real names:
 * most were recovered automatically from the `__FUNCTION__` strings passed to
   asserts and debug prints (`tools/find_names.py`), e.g. `AgbMain`,
   `game_process`, `obj_add_process`, `planeControl`, `init_banana`,
@@ -393,8 +393,8 @@ Where the disassembly stands (measured; `make compare` is the reference):
 | | |
 |---|---|
 | Matching build | byte-identical (`dkp.gba: OK`), and shiftable |
-| Functions | all 898 found and named (some names are still guesses) |
-| ROM identified | 99.9%: 0.24 MB of code, 11.95 MB in 1983 assets (including the named tables), the rest symbolic data; 14 KB still raw (the SDK debug font, the audio error strings, zero fill, the header's logo area, a few audio tables and two untraced code fragments) |
+| Functions | all 903 entries found and named (some names are still guesses); no branch is left as raw bytes |
+| ROM identified | 99.9%: 0.24 MB of code, 11.95 MB in 1983 assets (including the named tables), the rest symbolic data; 13.6 KB still raw (the SDK debug font, the audio error strings, zero fill, the header's logo area, and a few audio tables) |
 | Field meanings | open for most of the `tables/` blocks and a few level fields |
 | C decompilation | not a goal: the assembly, names and docs are the reference |
 
