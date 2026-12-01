@@ -149,3 +149,27 @@ L + UP and R with a direction do nothing in this build.
 The input block (`0x02004224`) holds the keys at `+0` (held) and `+2`
 (new), the steering at `+4` (−0x100 left, 0x100 right) and the pitch at `+8`
 (0x100 down).
+
+## Items
+
+A racer's item slot is `+0x108` (weapon type in bits 16 and up); B uses it
+(`weaponManager`). Barrels pick the type with `weaponAllocate` from a table of
+weights by the racer's *item level*, which is its current race position
+(`gGameSetup+0x98+racer`, 0 = leader). There is one table per mode (cups,
+Cranky Challenge, 2-4 player versus, 2-4 player battle; `weaponInit` prints
+which), 9 rows of 8 positions. Checked in mGBA by putting each type in the
+player's slot in a saved race and pressing B:
+
+| Type | Item | What happened |
+|---|---|---|
+| 1 / 2 | Zinger, three Zingers (`weapon_fire_yellow_zinger`, class 0x15) | a Zinger about 10 units behind the plane; 2 counts down 2 → 9 → 1 |
+| 3 / 4 | Pink Buzz, three Pink Buzzes (`weapon_fire_red_zinger`, class 0x16) | fired ahead at the racer in front; 4 counts down 4 → 10 → 3 |
+| 5 | TNT Barrel (`weapon_drop_tnt_barrel`, class 0x22) | about 20 units ahead after a quarter second |
+| 6 | invincibility (`racer_start_invincible`) | invincible flag, speed 811 → 956 at once |
+| 7 | lightning (`weapon_cast_lightning`) | a lightning object (class 0x24) at a racer far ahead |
+| 8 | Blue Buzz (`weapon_fire_blue_zinger`, class 0x17) | overtook the 4th, 3rd and 2nd placed racers and reached the leader in about 160 frames |
+
+Cups weights (1st to 8th place): Zinger 30 15 5; three Zingers 20 5; Pink Buzz
+25 20 10 5; three Pink Buzzes 15 15 20 20 10; TNT 10 10 30 30 30 20 20 10;
+invincibility 0 0 10 30 40 70 60 50; lightning 0 0 0 0 5 10 20 40; Blue Buzz
+0 35 25 15 15. See also [`wiki/Barrel.md`](../wiki/Barrel.md).
