@@ -5,9 +5,9 @@ for the Game Boy Advance.  `make compare` rebuilds a ROM that is byte-identical
 to the original.
 
 **Status:** byte-identical and shiftable build; all 903 function entries
-named; 99.9% of the ROM identified (code, 1983 assets and named tables; the
+named; 99.9% of the ROM identified (code, 2011 assets and named tables; the
 13.6 KB left raw is named or explained). Still open: what many table fields
-mean. Details under [Status / TODO](#status--todo).
+mean (the characters' are in [`docs/characters.md`](docs/characters.md)). Details under [Status / TODO](#status--todo).
 
 This repository holds only our own work: the analyzer and generator, the names
 and notes, the documentation and the patches. The assembly itself (`asm/*.s`,
@@ -44,7 +44,7 @@ with `.incbin`.
 
 ## Assets: graphics, levels and audio
 
-`config/assets.txt` lists 1983 assets (about 12.0 MB, 97% of the ROM)
+`config/assets.txt` lists 2011 assets (about 12.0 MB, 97% of the ROM)
 found from the game's own tables: the level headers at `0x087146C0`, the track
 records at `0x08051D40`, the sprite table at `0x08713650`, the instrument
 definitions of the sound bank, and front-end graphics found with an mGBA DMA
@@ -75,6 +75,7 @@ offsets, sizes and types.
 | Tilemaps (2) | `*.bin` | front-end BG tilemaps |
 | Fonts (3) | `graphics/fonts/*.png` + `*.json` | the front end's small and medium fonts (one sprite frame per ASCII character 33–126) and the NAME screen's big letters |
 | Tables (139) | `tables/<user>/<offset>.txt`, `tables/<name>.txt` | every other pointer-free data block, as hex, named after the code that uses it (or its symbol); the header lists all its users. The field meanings of most are not worked out |
+| Characters (9) | `characters/<n>_<name>/record.s`, `accel_curve.txt`, `drag_curve.txt`, `palette_*.pal` | each character's handling: turn speed, top speed, climb and dive, the speed curves, with the fields named ([`docs/characters.md`](docs/characters.md)) |
 | Intro movies (2) | `movies/*.png` + `*.json` | the boot movies (below): every frame of 240 × 160, one below the other, in the movie's palette |
 | Track-select icons (24) | `levels/tracks/NN_icons.s` | where each course's theme icons sit on the track-select map, one `map_icon x, y` each |
 
@@ -399,7 +400,7 @@ Where the disassembly stands (measured; `make compare` is the reference):
 |---|---|
 | Matching build | byte-identical (`dkp.gba: OK`), and shiftable |
 | Functions | all 903 entries found and named (some names are still guesses); no branch is left as raw bytes |
-| ROM identified | 99.9%: 0.24 MB of code, 11.95 MB in 1983 assets (including the named tables), the rest symbolic data; 13.6 KB left raw, all named or explained (the SDK debug font `gDebugFont`, the audio error strings, zero fill and the header's logo area) |
+| ROM identified | 99.9%: 0.24 MB of code, 11.95 MB in 2011 assets (including the named tables), the rest symbolic data; 13.6 KB left raw, all named or explained (the SDK debug font `gDebugFont`, the audio error strings, zero fill and the header's logo area) |
 | Field meanings | open for most of the `tables/` blocks and a few level fields |
 | C decompilation | not a goal: the assembly, names and docs are the reference |
 

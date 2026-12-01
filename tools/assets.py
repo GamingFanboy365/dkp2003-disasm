@@ -56,7 +56,7 @@ SRC = os.path.join(ROOT, 'assets')
 OUT = os.path.join(ROOT, 'build', 'assets')
 EXT = {'pal': '.pal', 'tiles4': '.png', 'tiles8': '.png', 'rsprite': '.png', 'sample': '.wav',
        'gfx': '.bin', 'bin': '.bin',
-       'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png', 'track': '.txt', 'tiles8n': '.png', 'hblocks': '.txt', 'table': '.txt'}
+       'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png', 'track': '.txt', 'tiles8n': '.png', 'hblocks': '.txt', 'table': '.txt', 'charinfo': '.s', 's32list': '.txt'}
 TILES_PER_ROW = 16
 
 
@@ -336,6 +336,12 @@ def extract(rom_path):
             for k in range(size // 8):
                 lines.append('\tmap_icon %3d, %3d' % struct.unpack_from('<ii', rom, off + 8 * k))
             open(path, 'w').write('\n'.join(lines) + '\n')
+        elif typ == 'charinfo':
+            import characters
+            open(path, 'w').write(characters.to_asm(rom, off, name, g.value_expr))
+        elif typ == 's32list':
+            import characters
+            open(path, 'w').write(characters.curve_to_text(rom, off, name))
         elif typ == 'table':
             users = table_notes().get(name, '')
             lines = ['# %s: 0x%X bytes at ROM 0x%06X, raw (the meaning of the fields is not worked out)' % (name, size, off),
@@ -492,7 +498,7 @@ def build():
     assets = load_manifest()
     made = 0
     for off, size, typ, name in assets:
-        if typ in ('objects', 'sdata', 'anim', 'aipath', 'checkpoints', 'edges', 'points', 'flyby', 'icons'):
+        if typ in ('objects', 'sdata', 'anim', 'aipath', 'checkpoints', 'edges', 'points', 'flyby', 'icons', 'charinfo'):
             continue
         src = os.path.join(SRC, name + EXT[typ])
         dst = os.path.join(OUT, name + ('.s' if typ == 'text' else '.bin'))
@@ -516,6 +522,9 @@ def build():
             counts = [m['tiles'] for m in meta['frames']]
             w, h, px = png_read(src)
             data = rare_sprite.build(meta, rare_sprite.from_pixels(counts, w, h, px, src))
+        elif typ == 's32list':
+            import characters
+            data = characters.curve_from_text(open(src).read(), os.path.relpath(src, ROOT))
         elif typ == 'table':
             try:
                 data = bytes(int(v, 16) for line in open(src) for v in line.split('#')[0].split())

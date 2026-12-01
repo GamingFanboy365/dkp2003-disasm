@@ -14,6 +14,8 @@
 //                          instruction address (ROM, IWRAM) is marked; 'off' writes
 //                          the bitmap (1 bit per halfword: 16MB ROM then 32KB IWRAM)
 //   watch <addr> [max]     run until the word at addr changes; prints the writing instruction
+//   rlog <lo> <hi>         record every CPU read in [lo, hi): instruction, address, size
+//   rlog off <file>        stop and write "pc addr size count" lines (unique triples)
 //   echo <text>
 #include <mgba-util/common.h>
 #include <mgba/core/core.h>
@@ -92,6 +94,38 @@ static void frame(uint32_t keys) {
 		core->runFrame(core);
 	++frameno;
 	log_frame();
+}
+
+// --- read log (rlog): wraps the CPU's load functions ---
+struct rent { uint32_t pc, addr, size, n; };
+#define RLOG_SLOTS (1 << 18)
+static struct rent* rtab;
+static uint32_t rlo, rhi;
+static uint32_t (*o32)(struct ARMCore*, uint32_t, int*);
+static uint32_t (*o16)(struct ARMCore*, uint32_t, int*);
+static uint32_t (*o8)(struct ARMCore*, uint32_t, int*);
+static uint32_t (*oM)(struct ARMCore*, uint32_t, int, enum LSMDirection, int*);
+
+static void rrec(struct ARMCore* cpu, uint32_t a, uint32_t size) {
+	if (a < rlo || a >= rhi) return;
+	// gprs[PC] is two instructions ahead while an instruction executes
+	uint32_t pc = cpu->gprs[ARM_PC] - (cpu->executionMode == MODE_THUMB ? 4 : 8);
+	uint32_t h = (pc * 2654435761u) ^ (a * 40503u) ^ size;
+	for (uint32_t k = 0; k < RLOG_SLOTS; ++k) {
+		struct rent* e = &rtab[(h + k) & (RLOG_SLOTS - 1)];
+		if (e->n == 0) { e->pc = pc; e->addr = a; e->size = size; e->n = 1; return; }
+		if (e->pc == pc && e->addr == a && e->size == size) { ++e->n; return; }
+	}
+}
+static uint32_t w32(struct ARMCore* c, uint32_t a, int* cc) { rrec(c, a, 4); return o32(c, a, cc); }
+static uint32_t w16(struct ARMCore* c, uint32_t a, int* cc) { rrec(c, a, 2); return o16(c, a, cc); }
+static uint32_t w8(struct ARMCore* c, uint32_t a, int* cc) { rrec(c, a, 1); return o8(c, a, cc); }
+static uint32_t wM(struct ARMCore* c, uint32_t a, int mask, enum LSMDirection d, int* cc) {
+	int n = 0;
+	for (int i = 0; i < 16; ++i) n += (mask >> i) & 1;
+	uint32_t lo = (d == LSM_DA || d == LSM_DB) ? a - 4 * n + (d == LSM_DA ? 4 : 0) : a + (d == LSM_IB ? 4 : 0);
+	for (int i = 0; i < n; ++i) rrec(c, lo + 4 * i, 4);
+	return oM(c, a, mask, d, cc);
 }
 
 static int logOn;
@@ -219,6 +253,24 @@ int main(int argc, char** argv) {
 				fclose(cf);
 				free(cover);
 				cover = NULL;
+			}
+		} else if (!strcmp(cmd, "rlog")) {
+			struct ARMCore* cpu = core->cpu;
+			if (strcmp(a1, "off")) {
+				rlo = strtoul(a1, NULL, 0); rhi = strtoul(a2, NULL, 0);
+				if (!rtab) rtab = calloc(RLOG_SLOTS, sizeof(*rtab));
+				if (!o32) {
+					o32 = cpu->memory.load32; o16 = cpu->memory.load16; o8 = cpu->memory.load8; oM = cpu->memory.loadMultiple;
+					cpu->memory.load32 = w32; cpu->memory.load16 = w16; cpu->memory.load8 = w8; cpu->memory.loadMultiple = wM;
+				}
+			} else if (o32) {
+				cpu->memory.load32 = o32; cpu->memory.load16 = o16; cpu->memory.load8 = o8; cpu->memory.loadMultiple = oM;
+				o32 = NULL;
+				FILE* rf = fopen(a2, "w");
+				for (uint32_t k = 0; k < RLOG_SLOTS; ++k)
+					if (rtab[k].n) fprintf(rf, "%08x %08x %u %u\n", rtab[k].pc, rtab[k].addr, rtab[k].size, rtab[k].n);
+				fclose(rf);
+				memset(rtab, 0, RLOG_SLOTS * sizeof(*rtab));
 			}
 		} else if (!strcmp(cmd, "watch")) {
 			// watch <addr> [maxinsns]: single-step until the 32-bit word at addr

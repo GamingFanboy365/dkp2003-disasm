@@ -16,3 +16,6 @@ assets/
 /data/
 /ld_script.ld
 /objects.mk
+
+# screenshots written next to a ROM by the emulator scripts
+/*.png

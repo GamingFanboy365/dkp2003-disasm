@@ -125,7 +125,7 @@ FRONTEND_UNREFERENCED_PALETTES = ([0x055650 + 0x200 * k for k in range(3)] + [0x
 DEBUG_MENU = [(0x053850, 'palette', 'pal', 0x200), (0x05F692, 'beach_tiles', 'tiles8', None),
               (0x1B8044, 'beach_tilemap', 'gfx', 0x500)]
 
-POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track', 'tiles8n', 'hblocks', 'table')
+POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track', 'tiles8n', 'hblocks', 'table', 's32list')
 SAMPLE_RATES = (8000, 11025, 12000, 13379, 14000, 16000, 22050, 32000, 44100, 48000)
 
 
@@ -342,6 +342,16 @@ def collect(g, data):
     for off, name in ((0x63BBE0, 'title_gradient_1'), (0x63BD20, 'title_gradient_2'), (0x63BE60, 'title_gradient_3'),
                       (0x63BFA0, 'cranky/gradient'), (0x63C0E0, 'boss_win/gradient')):
         add(off, 'graphics/frontend/' + name, 'pal', 0x140)
+    # the nine characters: records, speed curves and palettes (tools/characters.py)
+    import characters
+    for k, rec in enumerate(characters.records(data)):
+        d = 'characters/%d_%s/' % (k, characters.NAMES[k])
+        add(rec, d + 'record', 'charinfo', 0x84)
+        a, b, pa, pb = struct.unpack_from('<4I', data, rec + 0x74)
+        add(a - ROM_BASE, d + 'accel_curve', 's32list', 0x84)
+        add(b - ROM_BASE, d + 'drag_curve', 's32list', 0x84)
+        add(pa - ROM_BASE, d + 'palette_a', 'pal', 0x20)
+        add(pb - ROM_BASE, d + 'palette_b', 'pal', 0x20)
     # act_tideanim's palette frames (6 x 256 colours, table at 0x0884E334)
     for k in range(6):
         add(u32(0x84E334 + 4 * k) - ROM_BASE, 'levels/tide_palettes/%d' % k, 'pal', 0x200)

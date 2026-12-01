@@ -73,3 +73,8 @@ with no input. B, for example, runs `weapon_launch` and the pellet object.
 `stepprof.py BUTTONS ADDR...` shows what one call of a player function
 changes in a real race (object, player data, input block), with the given
 buttons held.
+
+`rlog <lo> <hi>` wraps the CPU's load functions and records every read of
+`[lo, hi)`: the reading instruction, the address and the size; `rlog off
+<file>` writes the unique triples with counts. It shows which code reads a
+table or a struct field (`docs/characters.md` was worked out with it).

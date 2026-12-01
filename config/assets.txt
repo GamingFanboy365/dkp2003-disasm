@@ -416,6 +416,24 @@
 0x63E820 0x000200 pal      levels/tracks/71_palette
 0x63EA20 0x000200 pal      levels/tracks/72_palette
 0x63EC20 0x000200 pal      levels/tracks/73_palette
+0x63EEC0 0x000020 pal      characters/2_diddy/palette_a
+0x63EEE0 0x000020 pal      characters/1_dixie/palette_a
+0x63EF00 0x000020 pal      characters/5_donkey_kong/palette_a
+0x63EF20 0x000020 pal      characters/0_klap_trap/palette_a
+0x63EF40 0x000020 pal      characters/7_k_rool/palette_a
+0x63EF60 0x000020 pal      characters/4_funky/palette_a
+0x63EF80 0x000020 pal      characters/6_klump/palette_a
+0x63EFA0 0x000020 pal      characters/3_kritter/palette_a
+0x63EFC0 0x000020 pal      characters/8_cranky/palette_a
+0x63F000 0x000020 pal      characters/2_diddy/palette_b
+0x63F020 0x000020 pal      characters/1_dixie/palette_b
+0x63F040 0x000020 pal      characters/5_donkey_kong/palette_b
+0x63F060 0x000020 pal      characters/0_klap_trap/palette_b
+0x63F080 0x000020 pal      characters/7_k_rool/palette_b
+0x63F0A0 0x000020 pal      characters/4_funky/palette_b
+0x63F0C0 0x000020 pal      characters/6_klump/palette_b
+0x63F0E0 0x000020 pal      characters/3_kritter/palette_b
+0x63F100 0x000020 pal      characters/8_cranky/palette_b
 0x63F180 0x000020 pal      graphics/sprites/049_palette
 0x63F220 0x000020 pal      graphics/sprites/009_palette
 0x63F2A0 0x000020 pal      graphics/sprites/001_palette
@@ -1333,25 +1351,35 @@
 0x84CE0C 0x0000C8 table    tables/_dtoa_r/84ce0c   # used by: _dtoa_r, _mprec_log10
 0x84CED4 0x000050 table    tables/_dtoa_r/84ced4   # used by: _dtoa_r
 0x84CFC8 0x000044 table    tables/gDbgVolumeTable   # used by: see config/symbols.txt
-0x84D030 0x000084 table    tables/act_winlevel/84d030   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D0B4 0x000084 table    tables/act_winlevel/84d0b4   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D138 0x000084 table    tables/act_winlevel/84d138   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D1BC 0x000084 table    tables/act_winlevel/84d1bc   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D240 0x000084 table    tables/act_winlevel/84d240   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D2C4 0x000084 table    tables/act_winlevel/84d2c4   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D348 0x000084 table    tables/act_winlevel/84d348   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D3CC 0x000084 table    tables/act_winlevel/84d3cc   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D450 0x000084 table    tables/act_winlevel/84d450   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D4D4 0x000084 table    tables/act_winlevel/84d4d4   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D558 0x000084 table    tables/act_winlevel/84d558   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D5DC 0x000084 table    tables/act_winlevel/84d5dc   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D660 0x000084 table    tables/act_winlevel/84d660   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D6E4 0x000084 table    tables/act_winlevel/84d6e4   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D768 0x000084 table    tables/act_winlevel/84d768   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D7EC 0x000084 table    tables/act_winlevel/84d7ec   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D870 0x000084 table    tables/act_winlevel/84d870   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
-0x84D8F4 0x000108 table    tables/act_winlevel/84d8f4   # used by: act_winlevel, char_info, cup_grid_setup, fe_charsel_draw_stats, racer_flash_end, racer_flash_palette, racer_init_character, racer_restore_palette, racer_setup_sprite
+0x84D030 0x000084 s32list  characters/0_klap_trap/accel_curve
+0x84D0B4 0x000084 s32list  characters/0_klap_trap/drag_curve
+0x84D138 0x000084 s32list  characters/2_diddy/accel_curve
+0x84D1BC 0x000084 s32list  characters/2_diddy/drag_curve
+0x84D240 0x000084 s32list  characters/3_kritter/accel_curve
+0x84D2C4 0x000084 s32list  characters/3_kritter/drag_curve
+0x84D348 0x000084 s32list  characters/7_k_rool/accel_curve
+0x84D3CC 0x000084 s32list  characters/7_k_rool/drag_curve
+0x84D450 0x000084 s32list  characters/1_dixie/accel_curve
+0x84D4D4 0x000084 s32list  characters/1_dixie/drag_curve
+0x84D558 0x000084 s32list  characters/5_donkey_kong/accel_curve
+0x84D5DC 0x000084 s32list  characters/5_donkey_kong/drag_curve
+0x84D660 0x000084 s32list  characters/6_klump/accel_curve
+0x84D6E4 0x000084 s32list  characters/6_klump/drag_curve
+0x84D768 0x000084 s32list  characters/4_funky/accel_curve
+0x84D7EC 0x000084 s32list  characters/4_funky/drag_curve
+0x84D870 0x000084 s32list  characters/8_cranky/accel_curve
+0x84D8F4 0x000084 s32list  characters/8_cranky/drag_curve
+0x84D978 0x000084 table    tables/unreferenced/84d978   # used by: nothing found
 0x84D9FC 0x000084 table    tables/planePlayer/84d9fc   # used by: planePlayer
+0x84DA80 0x000084 charinfo characters/0_klap_trap/record
+0x84DB04 0x000084 charinfo characters/1_dixie/record
+0x84DB88 0x000084 charinfo characters/2_diddy/record
+0x84DC0C 0x000084 charinfo characters/3_kritter/record
+0x84DC90 0x000084 charinfo characters/4_funky/record
+0x84DD14 0x000084 charinfo characters/6_klump/record
+0x84DD98 0x000084 charinfo characters/5_donkey_kong/record
+0x84DE1C 0x000084 charinfo characters/7_k_rool/record
+0x84DEA0 0x000084 charinfo characters/8_cranky/record
 0x84DF48 0x000144 table    tables/gCharBiasTable   # used by: see config/symbols.txt
 0x84E0B4 0x00009C table    tables/plane_turn/84e0b4   # used by: plane_turn
 0x84E150 0x00009C table    tables/plane_bank/84e150   # used by: plane_bank

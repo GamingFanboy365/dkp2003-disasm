@@ -546,7 +546,8 @@
 0x0800AC1C player_sfx_remote_pitch_cb2
 0x0800AA6C booster_blue_sfx_end_cb  # end callback, player_touch_booster_blue
 # characters
-0x0884DF24 gCharInfo                # 9 pointers to 0x84-byte character records (each starts with its character number)
+0x0884DF24 gCharInfo                # 9 pointers to 0x84-byte character records (assets/characters/, docs/characters.md)
+0x0805179C gCharNames               # 9 front-end text entries, one per character (Klap Trap, Dixie, Diddy, Kritter, Funky, Donkey Kong, Klump, K. Rool, Cranky)
 0x080040EC char_info                # (character) -> record
 0x0884DF48 gCharBiasTable           # [player character][character] -> angle 0/0x4000/0x8000/0xC000 (the "bias" of the race setup debug print)
 0x08004028 setup_char_bias          # gGameSetup+0x48[i] = gCharBiasTable[player character][i]
