@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Step tables (13 x {s32 low, s32 high, s32 value}): plane_turn, plane_bank and
-the boss-level player look up the plane's current steering amount (object
+the boss-level player look up the plane's current steering amount (racer data
 +0x98, 16.16 fixed point, about -1.5 to +1.5) and take the value of the band
 it falls in; outside every band the value is 0 (a small dead zone around
 the centre). docs/objects.md describes the steering.

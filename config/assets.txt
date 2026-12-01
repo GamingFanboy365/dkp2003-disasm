@@ -486,22 +486,7 @@
 0x6438A0 0x001B10 rsprite  graphics/fonts/font_small
 0x6453B0 0x002FB0 rsprite  graphics/fonts/font_medium
 0x648360 0x00B250 rsprite  graphics/fonts/font_name_entry
-0x6535B0 0x0000F0 table    tables/fe_title_draw_150D6/6535b0   # used by: fe_title_draw_150D6
-0x6536A0 0x0001E0 table    tables/fe_title_draw_150D6/6536a0   # used by: fe_title_draw_150D6
-0x653880 0x0000F0 table    tables/fe_title_draw_150D6/653880   # used by: fe_title_draw_150D6
-0x653970 0x0000F0 table    tables/fe_title_draw_150D6/653970   # used by: fe_title_draw_150D6
-0x653A60 0x0000F0 table    tables/fe_title_draw_150D6/653a60   # used by: fe_title_draw_150D6
-0x653B50 0x0001E0 table    tables/fe_title_draw_150D6/653b50   # used by: fe_title_draw_150D6
-0x653D30 0x0000F0 table    tables/fe_title_draw_150D6/653d30   # used by: fe_title_draw_150D6
-0x653E20 0x0000F0 table    tables/fe_title_draw_150D6/653e20   # used by: fe_title_draw_150D6
-0x653F10 0x0000F0 table    tables/fe_title_draw_150D6/653f10   # used by: fe_title_draw_150D6
-0x654000 0x0001E0 table    tables/fe_title_draw_150D6/654000   # used by: fe_title_draw_150D6
-0x6541E0 0x0000F0 table    tables/fe_title_draw_150D6/6541e0   # used by: fe_title_draw_150D6
-0x6542D0 0x0000F0 table    tables/fe_title_draw_150D6/6542d0   # used by: fe_title_draw_150D6
-0x6543C0 0x0000F0 table    tables/fe_title_draw_150D6/6543c0   # used by: fe_title_draw_150D6
-0x6544B0 0x0003C0 table    tables/fe_title_draw_150D6/6544b0   # used by: fe_title_draw_150D6
-0x654870 0x0000F0 table    tables/fe_title_draw_150D6/654870   # used by: fe_title_draw_150D6
-0x654960 0x0003C0 table    tables/fe_title_draw_150D6/654960   # used by: fe_title_draw_150D6
+0x6535B0 0x001770 logomotion frontend/title_logo_motion
 0x654D20 0x00035C table    tables/fe_cups_win_init/654d20   # used by: fe_cups_win_init
 0x65507C 0x00035C table    tables/fe_cups_win_init/65507c   # used by: fe_cups_win_init
 0x6553D8 0x00035C table    tables/fe_cups_win_init/6553d8   # used by: fe_cups_win_init

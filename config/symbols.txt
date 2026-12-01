@@ -1003,3 +1003,19 @@ ovl_b:0x03004DA0 ovl_b_hblank       # hblank: BG2/BG3 affine registers and backd
 0x081108A0 gHorizonBlocks           # 370 blocks of 4 x 4 text-BG map entries; horizon_a/b cells are block numbers (race_setup_ovl_a)
 0x081136E0 gGroundBlocks            # 42134 blocks of 4 x 4 one-byte tile numbers (16 bytes), shared by every level's ground map (level +0x14); ovl_a_render copies them into the affine BG map
 0x08715A68 gSpriteViewFrames        # 65 x 65 bytes: rotation frame of a 3D-rendered sprite by two view angles (obj_draw_all, row*65 + column, each angle >> 9)
+0x086535B0 gTitleDiddyX             # title logo animation (frontend/title_logo_motion, tools/motion.py): 120 halfwords per table, one per frame
+0x086536A0 gTitleDiddyY
+0x08653880 gTitleDiddyScaleX
+0x08653970 gTitleDiddyScaleY
+0x08653A60 gTitleKongX
+0x08653B50 gTitleKongY
+0x08653D30 gTitleKongScaleX
+0x08653E20 gTitleKongScaleY
+0x08653F10 gTitlePilotY             # PILOT's group stores y before x
+0x08654000 gTitlePilotX
+0x086541E0 gTitlePilotScaleX
+0x086542D0 gTitlePilotScaleY
+0x086543C0 gTitleWingLX
+0x086544B0 gTitleWingLY
+0x08654870 gTitleWingRX
+0x08654960 gTitleWingRY

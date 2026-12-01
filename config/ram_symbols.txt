@@ -100,3 +100,7 @@
 0x02021D74 gCamPathRead
 0x0202EA14 gBossAi                  # boss AI state (position +0x64/+0x6C, speed +0x108)
 0x0202E810 gPlayerBossAi            # AI state of the player's plane in boss levels (ai_boss_init_2; position +0x5C/+0x64)
+0x02024108 gTitleLogoX              # title logo: x of the 5 groups (DIDDY, KONG, PILOT, left wing, right wing); tools/motion.py
+0x0202411C gTitleLogoY              # title logo: y of the 5 groups
+0x02024130 gTitleLogoScaleX         # title logo: x scale of DIDDY, KONG, PILOT (256 = normal)
+0x02024144 gTitleLogoScaleY         # title logo: y scale of DIDDY, KONG, PILOT

@@ -191,3 +191,28 @@ Transitions: mcp_process(token) in a state -> new state, screen started
   0x890  token any   -> 0x064  fe_title_init                
   0xFFFF  token any   -> 0x064  fe_title_init                
 ```
+
+## The title screen logo
+
+When the title screen opens (state `0x064`), the logo builds itself in
+about two seconds. `fe_title_draw` (its part at `0x080150D6`) steps a frame
+counter from 1 to 119 and copies entry *t* of 16 halfword tables into
+`gTitleLogoX`/`gTitleLogoY` (five groups) and `gTitleLogoScaleX`/`ScaleY`
+(the first three):
+
+| Group | Comes from | Frames | Tables |
+|---|---|---|---|
+| DIDDY | the left edge (x −60) | 0–23, a squash-and-stretch wobble until about 100 | `gTitleDiddyX`, `Y`, `ScaleX`, `ScaleY` |
+| KONG | the right edge (x 300) | the same frames and the same scale curves (identical copies) | `gTitleKong*` |
+| PILOT | the bottom (y 160): sinks to 169, then jumps up and overshoots to 77 by frame 56 | 0–60, wobbles twice | `gTitlePilot*` (y stored before x) |
+| left and right wing | the top corners: pull back about 15 px off-screen, then sweep in between frames 70 and 80 | 0–80 | `gTitleWingLX`, `LY`, `RX`, `RY` |
+
+Every group comes to rest at (120, 80), the centre of the screen, at scale
+256 (normal size). The 25 tables are one 6000-byte block at `0x086535B0`:
+five per group (x, y, a third channel, x scale, y scale). The game never
+reads the third channels (all 0) or the wings' scale tables (all 256), so
+the wings never stretch. `make extract` writes the block as
+`assets/frontend/title_logo_motion.txt`, one line per frame
+([`tools/motion.py`](../tools/motion.py)); raising PILOT's resting `y` from
+80 to 60 there and rebuilding tucks it behind DIDDY KONG, as expected.
+
