@@ -74,11 +74,12 @@ offsets, sizes and types.
 | Front-end text (1) | `text/frontend.txt` | all menu and dialogue text, one string per line, plus the six language tables (below) |
 | Tilemaps (2) | `*.bin` | front-end BG tilemaps |
 | Fonts (3) | `graphics/fonts/*.png` + `*.json` | the front end's small and medium fonts (one sprite frame per ASCII character 33–126) and the NAME screen's big letters |
-| Tables (78) | `tables/<user>/<offset>.txt`, `tables/<name>.txt` | every other pointer-free data block, as hex, named after the code that uses it (or its symbol); the header lists all its users. The field meanings of most are not worked out |
+| Tables (64) | `tables/<user>/<offset>.txt`, `tables/<name>.txt` | every other pointer-free data block, as hex, named after the code that uses it (or its symbol); the header lists all its users. The field meanings of most are not worked out |
 | Characters (9) | `characters/<n>_<name>/record.s`, `accel_curve.txt`, `drag_curve.txt`, `palette_*.pal` | each character's handling: turn speed, top speed, climb and dive, the speed curves, with the fields named ([`docs/characters.md`](docs/characters.md)) |
 | Intro movies (2) | `movies/*.png` + `*.json` | the boot movies (below): every frame of 240 × 160, one below the other, in the movie's palette |
 | Track-select icons (24) | `levels/tracks/NN_icons.s` | where each course's theme icons sit on the track-select map, one `map_icon x, y` each |
 | Steering tables (3) | `handling/*_steps.txt` | the bands that turn the steering amount into a turn rate and a bank angle, one `low high value` per line ([`docs/objects.md`](docs/objects.md), Steering) |
+| Item odds (14) | `items/odds_*.txt`, `items/boss_shot_speed.txt` | the item barrels' odds for each mode, one line per item with a percentage per race position and the column totals; the boss shot speeds ([`docs/objects.md`](docs/objects.md), Items) |
 | Front-end animations (2) | `frontend/title_logo_motion.txt`, `podium_motion.txt` | the title logo flying in and the unused cup podium: position, angle and scale of each sprite group, one line per frame ([`tools/motion.py`](tools/motion.py)) |
 
 Layout:

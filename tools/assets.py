@@ -56,7 +56,7 @@ SRC = os.path.join(ROOT, 'assets')
 OUT = os.path.join(ROOT, 'build', 'assets')
 EXT = {'pal': '.pal', 'tiles4': '.png', 'tiles8': '.png', 'rsprite': '.png', 'sample': '.wav',
        'gfx': '.bin', 'bin': '.bin',
-       'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png', 'track': '.txt', 'tiles8n': '.png', 'hblocks': '.txt', 'table': '.txt', 'charinfo': '.s', 's32list': '.txt', 'steps': '.txt', 'motion': '.txt'}
+       'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png', 'track': '.txt', 'tiles8n': '.png', 'hblocks': '.txt', 'table': '.txt', 'charinfo': '.s', 's32list': '.txt', 'steps': '.txt', 'motion': '.txt', 'odds': '.txt', 'bossshot': '.txt'}
 TILES_PER_ROW = 16
 
 
@@ -345,6 +345,12 @@ def extract(rom_path):
                     'bank_steps': 'bank angle by steering amount (plane_bank)',
                     'boss_player_steps': 'the player plane in boss levels (player_boss_advance, _bank, _pitch)'}[name.split('/')[-1]]
             open(path, 'w').write(steps.to_text(rom, off, name, what))
+        elif typ == 'odds':
+            import odds
+            open(path, 'w').write(odds.odds_to_text(rom, off, name, odds.ODDS_WHAT[name.split('odds_', 1)[1]]))
+        elif typ == 'bossshot':
+            import odds
+            open(path, 'w').write(odds.shot_to_text(rom, off, name))
         elif typ == 'motion':
             import motion
             open(path, 'w').write(motion.to_text(rom, off, name))
@@ -534,6 +540,12 @@ def build():
         elif typ == 'steps':
             import steps
             data = steps.from_text(open(src).read(), os.path.relpath(src, ROOT))
+        elif typ == 'odds':
+            import odds
+            data = odds.odds_from_text(open(src).read(), os.path.relpath(src, ROOT))
+        elif typ == 'bossshot':
+            import odds
+            data = odds.shot_from_text(open(src).read(), os.path.relpath(src, ROOT))
         elif typ == 'motion':
             import motion
             data = motion.from_text(open(src).read(), name, os.path.relpath(src, ROOT))

@@ -1386,20 +1386,20 @@
 0x84EF30 0x000008 icons    levels/tracks/76_icons
 0x84EF38 0x000018 icons    levels/tracks/77_icons
 0x84EF50 0x00009C steps    handling/boss_player_steps
-0x84F05C 0x000120 table    tables/weaponInit/84f05c   # used by: weaponInit
-0x84F17C 0x000120 table    tables/weaponInit/84f17c   # used by: weaponInit
-0x84F29C 0x000120 table    tables/weaponInit/84f29c   # used by: weaponInit
-0x84F3BC 0x000120 table    tables/weaponInit/84f3bc   # used by: weaponInit
-0x84F4DC 0x000120 table    tables/weaponInit/84f4dc   # used by: weaponInit
-0x84F5FC 0x000120 table    tables/weaponInit/84f5fc   # used by: weaponInit
-0x84F71C 0x000120 table    tables/weaponInit/84f71c   # used by: weaponInit
-0x84F83C 0x000120 table    tables/weaponInit/84f83c   # used by: weaponInit
-0x84F95C 0x000120 table    tables/weaponInit/84f95c   # used by: weaponInit
-0x84FA7C 0x000120 table    tables/weaponbossInit/84fa7c   # used by: weaponbossInit
-0x84FB9C 0x000120 table    tables/weaponbossInit/84fb9c   # used by: weaponbossInit
-0x84FCBC 0x000120 table    tables/weaponbossInit/84fcbc   # used by: weaponbossInit
-0x84FDDC 0x000120 table    tables/weaponbossInit/84fddc   # used by: weaponbossInit
-0x85003C 0x000060 table    tables/weaponboss_fire/85003c   # used by: weaponboss_fire
+0x84F05C 0x000120 odds     items/odds_single_cup
+0x84F17C 0x000120 odds     items/odds_multi_cup
+0x84F29C 0x000120 odds     items/odds_versus_2p
+0x84F3BC 0x000120 odds     items/odds_versus_3p
+0x84F4DC 0x000120 odds     items/odds_versus_4p
+0x84F5FC 0x000120 odds     items/odds_cranky_challenge
+0x84F71C 0x000120 odds     items/odds_battle_2p
+0x84F83C 0x000120 odds     items/odds_battle_3p
+0x84F95C 0x000120 odds     items/odds_battle_4p
+0x84FA7C 0x000120 odds     items/odds_boss_klap_trap_dixie
+0x84FB9C 0x000120 odds     items/odds_boss_kritter_diddy
+0x84FCBC 0x000120 odds     items/odds_boss_klump_funky
+0x84FDDC 0x000120 odds     items/odds_boss_k_rool_dk
+0x85003C 0x000060 bossshot items/boss_shot_speed
 0x850948 0x000100 table    tables/gMusicProgramMap   # used by: see config/symbols.txt
 0x850A48 0x000100 table    audio/tables/850a48   # used by: nothing found
 0x850B48 0x000100 table    audio/tables/850b48   # used by: nothing found

@@ -1048,3 +1048,17 @@ ovl_b:0x03004DA0 ovl_b_hblank       # hblank: BG2/BG3 affine registers and backd
 0x08051884 gPodiumVoiceFrame        # s16 per character: the frame of the podium screen on which the winner's voice plays
 0x08051B90 gCharVoices              # 9 characters x 12 sound IDs (their voice clips, consecutive per character): podium, boss win, gamesfx_play_voice
 0x0809950E gPodiumTiles             # fe_cups_win's background: 677 4bpp tiles, count (u16) 4 bytes before; the last tile runs 2 bytes into spotscreen's tile count, so it stays raw
+0x0884F05C gItemOddsSingleCup       # item odds, 9 item types x 8 race positions, s32 percent (weaponInit picks one per mode; tools/odds.py)
+0x0884F17C gItemOddsMultiCup
+0x0884F29C gItemOddsVersus2P
+0x0884F3BC gItemOddsVersus3P
+0x0884F4DC gItemOddsVersus4P
+0x0884F5FC gItemOddsCranky
+0x0884F71C gItemOddsBattle2P
+0x0884F83C gItemOddsBattle3P
+0x0884F95C gItemOddsBattle4P
+0x0884FA7C gBossItemOddsKlapTrapDixie # weaponbossInit, by the cup's boss (gCups +0x14: 0-1)
+0x0884FB9C gBossItemOddsKritterDiddy  # (2-3)
+0x0884FCBC gBossItemOddsKlumpFunky    # (4, 6)
+0x0884FDDC gBossItemOddsKRoolDK       # (5, 7)
+0x0885003C gBossShotSpeed           # weaponboss_fire: 8 x 3 s32, by the firing character's +0x70 and the difficulty (gGameSetup+0x14); speed = 2 * value

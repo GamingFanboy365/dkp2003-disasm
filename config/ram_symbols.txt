@@ -106,3 +106,5 @@
 0x02024144 gTitleLogoScaleY         # title logo: y scale of DIDDY, KONG, PILOT
 0x0202D370 gPodiumRacers            # cup podium: 3 x 0x24-byte sprite records (1st, 2nd, 3rd) for fe_cups_win_draw_spin
 0x0202D3DC gPodiumFrame             # cup podium: frame counter (stops at 499), +4 state (0 wait, 1 wait for A, 2 fading), +8.. the racers in 1st..3rd place
+0x0202EC44 gItemOdds                # the item odds table in use (weaponInit)
+0x0202EC48 gBossItemOdds            # the boss-level item odds table in use (weaponbossInit)

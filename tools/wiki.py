@@ -195,7 +195,7 @@ Members: %s.
 """ % (t, desc, G, ', '.join('[[%s]]' % m for m in members), cupstxt, tech_note()), ['%s teams' % GAME])
 
 # ------------------------------------------------------------------ items --
-odds = struct.unpack_from('<72I', rom, 0x84F17C)
+odds = struct.unpack_from('<72I', rom, 0x84F05C)
 ITEMS = {1: 'Zinger', 2: 'three Zingers', 3: 'Pink Buzz', 4: 'three Pink Buzzes', 5: 'TNT Barrel', 6: 'Rambi',
          7: 'Wrench Barrel', 8: 'Blue Buzz'}
 
@@ -209,8 +209,8 @@ def odds_table(types):
 
 
 ITEM_TEXT = {
-    'Barrel': ("Item barrels float along every race course. Flying into one gives the racer a random item, shown in the corner of the screen until it is used. What comes out depends on the racer's current position: the leader mostly gets [[Zinger]]s and [[Pink Buzz]]es, racers from 2nd to 5th place can get a [[Blue Buzz]] to chase down the leader, and those at the back are likely to get [[Rambi]] or the [[Wrench Barrel]].",
-               "Barrels are level objects of the ''powerup'' class. The item is chosen by <code>weaponAllocate</code> from a table of weights for the racer's ''item level'', which is its current race position (0 for the leader, 7 for last place). There are separate tables for each mode: single-player cups, Cranky Challenge, two- to four-player versus and two- to four-player battle. In the cups table:\n\n%s\n\nThe weapon types in the racer's item slot (racer object <code>+0x108</code>, bits 16 and up) are: 1 Zinger, 2 three Zingers, 3 Pink Buzz, 4 three Pink Buzzes, 5 TNT Barrel, 6 Rambi, 7 Wrench Barrel, 8 Blue Buzz. A triple item counts down through internal types 9 and 10. The item is used with the B button." % odds_table(range(1, 9))),
+    'Barrel': ("Item barrels float along every race course. Flying into one gives the racer a random item, shown in the corner of the screen until it is used. What comes out depends on the racer's current position: the leader mostly gets [[Zinger]]s and [[Pink Buzz]]es, racers from 2nd to 5th place can get a [[Blue Buzz]] to chase down the leader, and those at the back are likely to get [[Rambi]] or the [[Wrench Barrel]]. [[Battle]] mode never gives a Blue Buzz, and in a boss race the leader gets Zingers, Rambi or the Wrench Barrel while the racer behind gets Pink Buzzes, a TNT Barrel, Rambi or the Wrench Barrel.",
+               "Barrels are level objects of the ''powerup'' class. The item is chosen by <code>weaponAllocate</code> from a table of weights for the racer's ''item level'', which is its current race position (0 for the leader, 7 for last place). Each column is a set of percentages that adds up to 100. There are separate tables for each mode: single-player and multiplayer cups, Cranky Challenge, two- to four-player versus, two- to four-player battle, and one for each pair of bosses (all four boss tables are the same). The cup and versus tables are identical:\n\n%s\n\nThe weapon types in the racer's item slot (racer object <code>+0x108</code>, bits 16 and up) are: 1 Zinger, 2 three Zingers, 3 Pink Buzz, 4 three Pink Buzzes, 5 TNT Barrel, 6 Rambi, 7 Wrench Barrel, 8 Blue Buzz. A triple item counts down through internal types 9 and 10. The item is used with the B button." % odds_table(range(1, 9))),
     'Bullet': ("Every plane has a gun that fires a stream of small bullets straight ahead. It needs no pick-up and is always available, so it is the basic way to harass the racers in front, pop [[Target Balloon]]s and fight in [[Battle]] mode.",
                "A shot is a ''pellet'' object (<code>init_pellet</code>, <code>act_pellet</code>): it takes the plane's position, flies for a short time with a small hitbox and vector hit test, and hurts the racer it touches."),
     'Coin': ("Silver coins appear only in [[Cranky Challenge]]. Cranky hides six on every track, and to beat a challenge the player has to collect all six and still finish ahead of him; winning the race without every coin does not count.",

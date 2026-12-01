@@ -178,11 +178,32 @@ cases, so edited values should keep the same set of numbers.
 ## Items
 
 A racer's item slot is `+0x108` (weapon type in bits 16 and up); B uses it
-(`weaponManager`). Barrels pick the type with `weaponAllocate` from a table of
-weights by the racer's *item level*, which is its current race position
-(`gGameSetup+0x98+racer`, 0 = leader). There is one table per mode (cups,
-Cranky Challenge, 2-4 player versus, 2-4 player battle; `weaponInit` prints
-which), 9 rows of 8 positions. Checked in mGBA by putting each type in the
+(`weaponManager`). Barrels pick the type with `weaponAllocate`
+(`weaponbossAllocate` in boss levels) from a table of weights by the racer's
+*item level*, which is its current race position (`gGameSetup+0x98+racer`,
+0 = leader). Each table has 9 rows (item type 0–8) and 8 columns (positions)
+of s32 percentages: the code rolls a random number and walks down the
+racer's column adding `weight * 65536 / 100`, so every column adds up to 100
+(both versions assert that an item came out). `weaponInit` picks the table
+for the mode (`gItemOdds`) and prints which one; `weaponbossInit` picks one by
+the cup's boss (`gBossItemOdds`). `make extract` writes them as
+`assets/items/odds_*.txt`, one line per item with each column's total
+([`tools/odds.py`](../tools/odds.py)):
+
+| Table | Used for | Notes |
+|---|---|---|
+| `gItemOddsSingleCup`, `MultiCup`, `Versus2P`/`3P`/`4P` | cups and versus races | five identical copies (below) |
+| `gItemOddsCranky` | Cranky Challenge | 2 positions; Blue Buzz 10 % for the leader, 35 % behind |
+| `gItemOddsBattle2P`/`3P`/`4P` | battles | no Blue Buzz; no lightning with 2 players |
+| `gBossItemOddsKlapTrapDixie`, `KritterDiddy`, `KlumpFunky`, `KRoolDK` | boss races | four identical copies: the leader gets Zingers, three Zingers, invincibility or lightning (25 % each); the one behind gets Pink Buzz, three Pink Buzzes, TNT, invincibility or lightning (20 % each) |
+
+In boss levels `weaponbossManager` uses the same type numbers, but Blue Buzz
+(8) does nothing, invincibility and lightning only work for the player, and
+type 11 is the boss's own shot (`weaponboss_fire`). The shot's speed is twice
+`gBossShotSpeed[character +0x70][difficulty]` (`items/boss_shot_speed.txt`):
+1300 at difficulty 0, 1100–1200 at 1, 1000 at 2.
+
+Checked in mGBA by putting each type in the
 player's slot in a saved race and pressing B:
 
 | Type | Item | What happened |
@@ -194,7 +215,7 @@ player's slot in a saved race and pressing B:
 | 7 | lightning (`weapon_cast_lightning`) | a lightning object (class 0x24) at a racer far ahead |
 | 8 | Blue Buzz (`weapon_fire_blue_zinger`, class 0x17) | overtook the 4th, 3rd and 2nd placed racers and reached the leader in about 160 frames |
 
-Cups weights (1st to 8th place): Zinger 30 15 5; three Zingers 20 5; Pink Buzz
+Cup and versus weights (1st to 8th place): Zinger 30 15 5; three Zingers 20 5; Pink Buzz
 25 20 10 5; three Pink Buzzes 15 15 20 20 10; TNT 10 10 30 30 30 20 20 10;
 invincibility 0 0 10 30 40 70 60 50; lightning 0 0 0 0 5 10 20 40; Blue Buzz
 0 35 25 15 15. See also [`wiki/Barrel.md`](../wiki/Barrel.md).
