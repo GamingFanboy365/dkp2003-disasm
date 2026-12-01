@@ -632,6 +632,7 @@
 0x080537CC gAudioSfxVoiceCount      # 4
 0x080537B0 gAudioOutBufA            # output buffer pointers, first frame (two words)
 0x080537B8 gAudioOutBufB            # second frame; gAudioBufFlip picks one
+0x0803062A gDebugFont               # Nintendo SDK debug font (ASCII + katakana, 224 4bpp tiles; chr_ascii in the 2001 build), loaded by dbg_setup_screen
 0x0802F4A4 gAudioNoteSteps          # 64 u32: phase step per note, a semitone (2^(1/12)) apart (calc_phase_inc)
 0x0802F5A4 gAudioSemitoneMul        # 49 u32: 2^(k/12) << 23 for k = 0..48, four octaves (pitch bend, calc_phase_inc)
 0x0802F708 gAudioVibratoTable       # sine table for modulation (controller 1), pairs interpolated by calc_phase_inc
