@@ -1381,8 +1381,8 @@
 0x84DE1C 0x000084 charinfo characters/7_k_rool/record
 0x84DEA0 0x000084 charinfo characters/8_cranky/record
 0x84DF48 0x000144 table    tables/gCharBiasTable   # used by: see config/symbols.txt
-0x84E0B4 0x00009C table    tables/plane_turn/84e0b4   # used by: plane_turn
-0x84E150 0x00009C table    tables/plane_bank/84e150   # used by: plane_bank
+0x84E0B4 0x00009C steps    handling/turn_steps
+0x84E150 0x00009C steps    handling/bank_steps
 0x84E25C 0x00006C table    tables/camera_race_start/84e25c   # used by: camera_race_start
 0x84E2C8 0x00006C table    tables/camera_race_start/84e2c8   # used by: camera_race_start
 0x84E3E0 0x00006C table    tables/act_race_monitor/84e3e0   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
@@ -1424,7 +1424,7 @@
 0x84EF18 0x000018 icons    levels/tracks/75_icons
 0x84EF30 0x000008 icons    levels/tracks/76_icons
 0x84EF38 0x000018 icons    levels/tracks/77_icons
-0x84EF50 0x00009C table    tables/player_boss_advance/84ef50   # used by: player_boss_advance, player_boss_bank, player_boss_pitch
+0x84EF50 0x00009C steps    handling/boss_player_steps
 0x84F05C 0x000120 table    tables/weaponInit/84f05c   # used by: weaponInit
 0x84F17C 0x000120 table    tables/weaponInit/84f17c   # used by: weaponInit
 0x84F29C 0x000120 table    tables/weaponInit/84f29c   # used by: weaponInit

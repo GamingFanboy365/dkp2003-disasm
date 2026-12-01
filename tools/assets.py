@@ -56,7 +56,7 @@ SRC = os.path.join(ROOT, 'assets')
 OUT = os.path.join(ROOT, 'build', 'assets')
 EXT = {'pal': '.pal', 'tiles4': '.png', 'tiles8': '.png', 'rsprite': '.png', 'sample': '.wav',
        'gfx': '.bin', 'bin': '.bin',
-       'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png', 'track': '.txt', 'tiles8n': '.png', 'hblocks': '.txt', 'table': '.txt', 'charinfo': '.s', 's32list': '.txt'}
+       'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png', 'track': '.txt', 'tiles8n': '.png', 'hblocks': '.txt', 'table': '.txt', 'charinfo': '.s', 's32list': '.txt', 'steps': '.txt'}
 TILES_PER_ROW = 16
 
 
@@ -339,6 +339,12 @@ def extract(rom_path):
         elif typ == 'charinfo':
             import characters
             open(path, 'w').write(characters.to_asm(rom, off, name, g.value_expr))
+        elif typ == 'steps':
+            import steps
+            what = {'turn_steps': 'heading change per frame by steering amount (plane_turn)',
+                    'bank_steps': 'bank angle by steering amount (plane_bank)',
+                    'boss_player_steps': 'the player plane in boss levels (player_boss_advance, _bank, _pitch)'}[name.split('/')[-1]]
+            open(path, 'w').write(steps.to_text(rom, off, name, what))
         elif typ == 's32list':
             import characters
             open(path, 'w').write(characters.curve_to_text(rom, off, name))
@@ -522,6 +528,9 @@ def build():
             counts = [m['tiles'] for m in meta['frames']]
             w, h, px = png_read(src)
             data = rare_sprite.build(meta, rare_sprite.from_pixels(counts, w, h, px, src))
+        elif typ == 'steps':
+            import steps
+            data = steps.from_text(open(src).read(), os.path.relpath(src, ROOT))
         elif typ == 's32list':
             import characters
             data = characters.curve_from_text(open(src).read(), os.path.relpath(src, ROOT))

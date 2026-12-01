@@ -125,7 +125,7 @@ FRONTEND_UNREFERENCED_PALETTES = ([0x055650 + 0x200 * k for k in range(3)] + [0x
 DEBUG_MENU = [(0x053850, 'palette', 'pal', 0x200), (0x05F692, 'beach_tiles', 'tiles8', None),
               (0x1B8044, 'beach_tilemap', 'gfx', 0x500)]
 
-POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track', 'tiles8n', 'hblocks', 'table', 's32list')
+POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track', 'tiles8n', 'hblocks', 'table', 's32list', 'steps')
 SAMPLE_RATES = (8000, 11025, 12000, 13379, 14000, 16000, 22050, 32000, 44100, 48000)
 
 
@@ -342,6 +342,9 @@ def collect(g, data):
     for off, name in ((0x63BBE0, 'title_gradient_1'), (0x63BD20, 'title_gradient_2'), (0x63BE60, 'title_gradient_3'),
                       (0x63BFA0, 'cranky/gradient'), (0x63C0E0, 'boss_win/gradient')):
         add(off, 'graphics/frontend/' + name, 'pal', 0x140)
+    # steering step tables (tools/steps.py)
+    for off, name in ((0x84E0B4, 'turn_steps'), (0x84E150, 'bank_steps'), (0x84EF50, 'boss_player_steps')):
+        add(off, 'handling/' + name, 'steps', 0x9C)
     # the nine characters: records, speed curves and palettes (tools/characters.py)
     import characters
     for k, rec in enumerate(characters.records(data)):

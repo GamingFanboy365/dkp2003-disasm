@@ -546,6 +546,9 @@
 0x0800AC1C player_sfx_remote_pitch_cb2
 0x0800AA6C booster_blue_sfx_end_cb  # end callback, player_touch_booster_blue
 # characters
+0x0884E0B4 gTurnSteps               # 13 x {low, high, value}: heading change per frame by steering amount pd+0x98 (plane_turn; tools/steps.py)
+0x0884E150 gBankSteps               # 13 x {low, high, value}: bank target (pd+0xA8, roll obj+0xF4) by steering amount (plane_bank)
+0x0884EF50 gBossPlayerSteps         # the same for the player plane in boss levels (player_boss_advance, _bank, _pitch)
 0x0884DF24 gCharInfo                # 9 pointers to 0x84-byte character records (assets/characters/, docs/characters.md)
 0x0805179C gCharNames               # 9 front-end text entries, one per character (Klap Trap, Dixie, Diddy, Kritter, Funky, Donkey Kong, Klump, K. Rool, Cranky)
 0x080040EC char_info                # (character) -> record

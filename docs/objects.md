@@ -104,6 +104,7 @@ Established from the code (the asserts name some of them):
 | `+0x4C` | s32 | vertical speed | −0x28 diving (UP), +0x28 climbing (DOWN); written by `plane_vertical_speed` |
 | `+0xB0` | s32 | turn rate | LEFT/RIGHT; written by `plane_turn` |
 | `+0xB8` | s32 | bank | +0x1F turning left, −0x21 right; written by `plane_bank` |
+| `+0xF4` | s32 | roll (lean) of the plane model, also copied to the low half of `+0x58`; eases toward the `gBankSteps` value | doubling `gBankSteps` raised its peak in a held turn from 8960 to 14080 |
 | `+0x0C`, `+0x10` | ptr | draw list links | `obj_setup_sprite` |
 | `+0x5A` | u16 | sprite slot in `gSprites` | `obj_setup_sprite` |
 | `+0x9C` | ptr | the class info record it was made from | `obj_spawn_level_object` |
@@ -149,6 +150,30 @@ L + UP and R with a direction do nothing in this build.
 The input block (`0x02004224`) holds the keys at `+0` (held) and `+2`
 (new), the steering at `+4` (−0x100 left, 0x100 right) and the pitch at `+8`
 (0x100 down).
+
+## Steering
+
+LEFT/RIGHT do not turn the plane directly. The racer data holds a
+steering amount at `pd+0x98` (16.16, ±1.0 at full lock) that moves toward
+the stick by the character's `turn_response` (`pd+0x1E8`) every frame;
+holding LEFT from straight flight it reaches 65535 after about 20 frames.
+Two 156-byte step tables then turn that amount into motion. Each has 13
+entries of `{low, high, value}` covering −1.5..+1.5 in bands, with an
+exact-zero entry in the middle; the code scans all 13 and keeps the
+value of the band the amount falls in:
+
+| Table | Read by | Values | Effect |
+|---|---|---|---|
+| `gTurnSteps` (`assets/handling/turn_steps.txt`) | `plane_turn` | ±96..±384 | heading change per frame |
+| `gBankSteps` (`assets/handling/bank_steps.txt`) | `plane_bank` | ±1706..±10240 | bank target, kept in `pd+0xA8`; the roll at `+0xF4` eases toward it |
+| `gBossPlayerSteps` (`assets/handling/boss_player_steps.txt`) | `player_boss_advance`, `_bank`, `_pitch` | ±170..±1024 | the same for the player in boss levels |
+
+Checked by building ROMs with one table doubled and holding A+LEFT in
+both: doubling `gTurnSteps` doubled the turn over 40 frames (8102 →
+16217 heading units) and left the roll alone; doubling `gBankSteps` left
+the heading alone and only deepened the lean. `plane_bank` also compares
+the target with exact table values (±10240, ±6824) to pick its easing
+cases, so edited values should keep the same set of numbers.
 
 ## Items
 
