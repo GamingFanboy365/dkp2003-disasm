@@ -369,7 +369,7 @@ class Gen:
     # -- extracted assets -----------------------------------------------------
     ASSET_SOURCE = {'pal': '.pal', 'tiles4': '.png', 'tiles8': '.png', 'rsprite': '.png', 'sample': '.wav',
                     'gfx': '.bin', 'bin': '.bin',
-                    'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png', 'track': '.txt', 'tiles8n': '.png', 'hblocks': '.txt', 'table': '.txt', 'charinfo': '.s', 's32list': '.txt', 'steps': '.txt', 'motion': '.txt', 'odds': '.txt', 'bossshot': '.txt'}
+                    'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png', 'track': '.txt', 'tiles8n': '.png', 'hblocks': '.txt', 'table': '.txt', 'charinfo': '.s', 's32list': '.txt', 'steps': '.txt', 'motion': '.txt', 'odds': '.txt', 'bossshot': '.txt', 'startcam': '.txt'}
 
     def emit_asset(self, out, off):
         end = self.emit_asset_body(out, off)

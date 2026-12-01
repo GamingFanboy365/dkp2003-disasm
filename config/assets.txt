@@ -1344,8 +1344,7 @@
 0x84DF48 0x000144 table    tables/gCharBiasTable   # used by: see config/symbols.txt
 0x84E0B4 0x00009C steps    handling/turn_steps
 0x84E150 0x00009C steps    handling/bank_steps
-0x84E25C 0x00006C table    tables/camera_race_start/84e25c   # used by: camera_race_start
-0x84E2C8 0x00006C table    tables/camera_race_start/84e2c8   # used by: camera_race_start
+0x84E25C 0x0000D8 startcam camera/race_start
 0x84E3E0 0x00006C table    tables/act_race_monitor/84e3e0   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
 0x84E454 0x000050 table    tables/act_race_monitor/84e454   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
 0x84E4A4 0x000080 table    tables/act_race_monitor/84e4a4   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E

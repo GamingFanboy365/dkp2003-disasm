@@ -125,7 +125,7 @@ FRONTEND_UNREFERENCED_PALETTES = ([0x055650 + 0x200 * k for k in range(3)] + [0x
 DEBUG_MENU = [(0x053850, 'palette', 'pal', 0x200), (0x05F692, 'beach_tiles', 'tiles8', None),
               (0x1B8044, 'beach_tilemap', 'gfx', 0x500)]
 
-POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track', 'tiles8n', 'hblocks', 'table', 's32list', 'steps', 'motion', 'odds', 'bossshot')
+POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track', 'tiles8n', 'hblocks', 'table', 's32list', 'steps', 'motion', 'odds', 'bossshot', 'startcam')
 SAMPLE_RATES = (8000, 11025, 12000, 13379, 14000, 16000, 22050, 32000, 44100, 48000)
 
 
@@ -347,6 +347,9 @@ def collect(g, data):
     for off, name in odds.ODDS_TABLES:
         add(off, 'items/odds_' + name, 'odds', odds.ODDS_SIZE)
     add(0x85003C, 'items/boss_shot_speed', 'bossshot', odds.SHOT_SIZE)
+    # the camera swing at the start of a race (tools/startcam.py)
+    import startcam
+    add(0x84E25C, 'camera/race_start', 'startcam', startcam.SIZE)
     # front-end animations stored as per-frame tables (tools/motion.py)
     import motion
     add(0x6535B0, 'frontend/title_logo_motion', 'motion', motion.size('title_logo_motion'))

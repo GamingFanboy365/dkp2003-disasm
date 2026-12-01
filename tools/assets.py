@@ -56,7 +56,7 @@ SRC = os.path.join(ROOT, 'assets')
 OUT = os.path.join(ROOT, 'build', 'assets')
 EXT = {'pal': '.pal', 'tiles4': '.png', 'tiles8': '.png', 'rsprite': '.png', 'sample': '.wav',
        'gfx': '.bin', 'bin': '.bin',
-       'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png', 'track': '.txt', 'tiles8n': '.png', 'hblocks': '.txt', 'table': '.txt', 'charinfo': '.s', 's32list': '.txt', 'steps': '.txt', 'motion': '.txt', 'odds': '.txt', 'bossshot': '.txt'}
+       'objects': '.s', 'sdata': '.s', 'text': '.txt', 'anim': '.s', 'aipath': '.s', 'checkpoints': '.s', 'hits': '.txt', 'edges': '.s', 'points': '.s', 'flyby': '.s', 'grid': '.txt', 'icons': '.s', 'blocks': '.txt', 'movie': '.png', 'track': '.txt', 'tiles8n': '.png', 'hblocks': '.txt', 'table': '.txt', 'charinfo': '.s', 's32list': '.txt', 'steps': '.txt', 'motion': '.txt', 'odds': '.txt', 'bossshot': '.txt', 'startcam': '.txt'}
 TILES_PER_ROW = 16
 
 
@@ -348,6 +348,9 @@ def extract(rom_path):
         elif typ == 'odds':
             import odds
             open(path, 'w').write(odds.odds_to_text(rom, off, name, odds.ODDS_WHAT[name.split('odds_', 1)[1]]))
+        elif typ == 'startcam':
+            import startcam
+            open(path, 'w').write(startcam.to_text(rom, off, name))
         elif typ == 'bossshot':
             import odds
             open(path, 'w').write(odds.shot_to_text(rom, off, name))
@@ -543,6 +546,9 @@ def build():
         elif typ == 'odds':
             import odds
             data = odds.odds_from_text(open(src).read(), os.path.relpath(src, ROOT))
+        elif typ == 'startcam':
+            import startcam
+            data = startcam.from_text(open(src).read(), os.path.relpath(src, ROOT))
         elif typ == 'bossshot':
             import odds
             data = odds.shot_from_text(open(src).read(), os.path.relpath(src, ROOT))

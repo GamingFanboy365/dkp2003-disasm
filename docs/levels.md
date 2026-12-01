@@ -185,6 +185,22 @@ s16 0          padding
 Checked in mGBA: with every point of Steamy Swoop's path raised by 150, the
 flyby before the race looks down on the course from higher up.
 
+## Race-start camera swing (`camera/race_start`)
+
+When the flyby ends (or START skips it), `camera_race_start` puts the camera
+behind the player (`camera_chase`), clears the camera path and builds a new
+one from 9 points shared by every course: positions from `gRaceStartCamPos`
+(`0x0884E25C`) and view angles from `gRaceStartCamLook` (`0x0884E2C8`), both in
+the player's own frame (x sideways, y up, z forward). Two more points come
+from where the chase camera is at that moment, and `cam_path_start` flies
+the spline. In the game the camera starts 32 units in front of the plane
+looking back at it, holds there for the first five (identical) points,
+then swings round the side and up into the normal view from behind, just
+before GET READY. `make extract` writes the points to
+`assets/camera/race_start.txt` ([`tools/startcam.py`](../tools/startcam.py));
+raising the first five points' `y` from 256 to 2048 raises the camera in
+the opening shot, as expected.
+
 ## Camera and autopilot points (`camera*`, `autopilot*`)
 
 Both are lists of points, written by `make extract` with the `path_point`

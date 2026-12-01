@@ -5,7 +5,7 @@ for the Game Boy Advance.  `make compare` rebuilds a ROM that is byte-identical
 to the original.
 
 **Status:** byte-identical and shiftable build; all 903 function entries
-named; 99.9% of the ROM identified (code, 1972 assets and named tables; the
+named; 99.9% of the ROM identified (code, 1971 assets and named tables; the
 13.6 KB left raw is named or explained). Still open: what many table fields
 mean (the characters' are in [`docs/characters.md`](docs/characters.md)). Details under [Status / TODO](#status--todo).
 
@@ -44,7 +44,7 @@ with `.incbin`.
 
 ## Assets: graphics, levels and audio
 
-`config/assets.txt` lists 1972 assets (about 12.0 MB, 97% of the ROM)
+`config/assets.txt` lists 1971 assets (about 12.0 MB, 97% of the ROM)
 found from the game's own tables: the level headers at `0x087146C0`, the track
 records at `0x08051D40`, the sprite table at `0x08713650`, the instrument
 definitions of the sound bank, and front-end graphics found with an mGBA DMA
@@ -65,6 +65,7 @@ offsets, sizes and types.
 | Ground blocks (1) | `levels/ground_blocks.txt` | the 42134 blocks of 4 × 4 tiles the ground maps are built from (`gGroundBlocks`), one per line ([`tools/blocks.py`](tools/blocks.py)) |
 | Ground and horizon maps (52) | `levels/NN/ground.txt`, `horizon_*.txt`, `ground_preview.png` | text grids; the ground in 4 × 4-tile blocks of `gGroundBlocks`, with a preview of the whole course from above |
 | Flyby camera paths (42) | `levels/NN/flyby*.s` | the course flyby's camera, one `flyby_point x, y, z, pitch, yaw, speed` per point |
+| Race-start camera (1) | `camera/race_start.txt` | the camera swing from in front of the plane to behind it at the start of every race, one `x y z pitch yaw third` point per line ([`docs/levels.md`](docs/levels.md)) |
 | Camera and autopilot points (84) | `levels/NN/camera*.s`, `autopilot*.s` | one `path_point x, y, z, next, a, b` per point |
 | Tables (4) | `*.s` | level headers, track records, sprite table, with symbolic pointers |
 | Sprites (418) | `*.png` + `*.json` | Rare's sprite containers, decoded (below): one indexed PNG sprite sheet per set, colour 0 transparent, in the set's palette |
@@ -74,7 +75,7 @@ offsets, sizes and types.
 | Front-end text (1) | `text/frontend.txt` | all menu and dialogue text, one string per line, plus the six language tables (below) |
 | Tilemaps (2) | `*.bin` | front-end BG tilemaps |
 | Fonts (3) | `graphics/fonts/*.png` + `*.json` | the front end's small and medium fonts (one sprite frame per ASCII character 33–126) and the NAME screen's big letters |
-| Tables (64) | `tables/<user>/<offset>.txt`, `tables/<name>.txt` | every other pointer-free data block, as hex, named after the code that uses it (or its symbol); the header lists all its users. The field meanings of most are not worked out |
+| Tables (62) | `tables/<user>/<offset>.txt`, `tables/<name>.txt` | every other pointer-free data block, as hex, named after the code that uses it (or its symbol); the header lists all its users. The field meanings of most are not worked out |
 | Characters (9) | `characters/<n>_<name>/record.s`, `accel_curve.txt`, `drag_curve.txt`, `palette_*.pal` | each character's handling: turn speed, top speed, climb and dive, the speed curves, with the fields named ([`docs/characters.md`](docs/characters.md)) |
 | Intro movies (2) | `movies/*.png` + `*.json` | the boot movies (below): every frame of 240 × 160, one below the other, in the movie's palette |
 | Track-select icons (24) | `levels/tracks/NN_icons.s` | where each course's theme icons sit on the track-select map, one `map_icon x, y` each |
