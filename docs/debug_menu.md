@@ -55,7 +55,7 @@ are AGBPrint library code and are never drawn.
 ## The podium scene's banner is broken in the ROM
 
 The cup-win podium (`fe_cups_win_init`) draws its three background layers
-straight from the ROM: 4bpp tiles from `0x09950E` (676 tiles) and 32×32 maps
+straight from the ROM: 4bpp tiles from `0x09950E` (`gPodiumTiles`: 677 tiles, the last of them running two bytes into the next tileset's count) and 32×32 maps
 from `0x1B9C6C`, `0x1BA170` and `0x1BA674`. Nothing is built at run time.
 Rendered from those bytes, the "CONGRATULATIONS" banner is garbled tile by
 tile: each 8×8 tile holds part of a letter, but the parts don't line up.
@@ -77,3 +77,47 @@ same key and then call `mcp_process(0)`. So the podium was written for the same
 kind of slot. The source names, `fe_cups_win` for the podium and
 `fe_cups_win2` for the banner screen, suggest the podium is the older of the
 two.
+
+## The podium animation
+
+The podium runs on a frame counter (`gPodiumFrame`, `0x0202D3DC`) and five
+sprites drawn by `fe_cups_win_draw_spin` with rotation and scale: the
+three placed racers' planes (records at `gPodiumRacers`, `0x0202D370`, made by
+`fe_cups_win_init` from the points in `gGameSetup+0x2C`) and two small
+sprites that drift down from the top right, swaying (`gPodiumDrifters`,
+`0x08051838`; their graphics are the sprite sets filed as
+`levels/tracks/5f_theme_7` and `_8`). Each sprite reads five tables, one
+signed halfword per frame: x, y, angle, x scale and y scale. A scale of 0
+hides the sprite: the reciprocal table gives `0xFFFFFFFF` for 0, which
+shrinks it to nothing. The 25 tables, 430 frames each, are one block at
+`0x08654D20`. `make extract` writes the block to
+`assets/frontend/podium_motion.txt`, one line per frame
+([`tools/motion.py`](../tools/motion.py)).
+
+Played through `debug_menu` → Cup Win (here with the points set for Diddy,
+Donkey Kong and Dixie):
+
+| Frames | What happens | Sound |
+|---|---|---|
+| 0–200 | the 3rd-place racer flies in from the left edge, growing as it nears, and lands on the 3rd step (151, 89) | its voice at frame 115 |
+| 126–280 | the 2nd-place racer flies in and lands on the 2nd step (67, 92) | its voice at frame 205 |
+| 252–429 | the winner flies in and lands on the top step (113, 77) | a voice at a per-character frame from 270 to 310 (`gPodiumVoiceFrame`), another at frame 372 |
+| 0–340, 40–230 | the two drifting sprites | |
+
+The voices come from `gCharVoices` (`0x08051B90`): 12 consecutive sound
+IDs per character, also used by the boss win screen and
+`gamesfx_play_voice`. Each pair of scale tables is identical, so the
+sprites always keep their proportions.
+
+**The racers don't stay on the podium.** Each sprite's tables hold its
+own motion only for the frames in the table above. Outside them they repeat
+the tables stored just before them, as if the tool that wrote the tables
+reused its buffer without clearing it. So once a racer's span ends, it
+leaves its step: Dixie (3rd in the test) jumps off-screen at frame 201 and
+comes back as a small sprite at the top left around frame 260; Donkey Kong
+(2nd) is shrunk to nothing after frame 280. The counter runs on to 499 and
+stops there, and the screen then waits for A. But the tables are only 430
+frames long, so from frame 430 each is read past its end, into the start of
+the next table: the winner gets x = 0 and scale 0 and vanishes too, about
+seven seconds in, leaving the podium empty until A is pressed.
+Like the garbled banner, this suggests the scene was never finished.

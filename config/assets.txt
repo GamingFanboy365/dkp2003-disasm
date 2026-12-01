@@ -13,7 +13,7 @@
 0x0515A0 0x000058 table    tables/fe_draw_title/0515a0   # used by: fe_draw_title
 0x051654 0x000120 table    tables/gCups   # used by: see config/symbols.txt
 0x051AD4 0x000044 table    tables/gSoundVolumeCurve   # used by: see config/symbols.txt
-0x051B90 0x0001B0 table    tables/fe_boss_win_process/051b90   # used by: fe_boss_win_process, fe_cups_win2_process, fe_cups_win_process, gamesfxPendingNew, gamesfx_play_voice
+0x051B90 0x0001B0 table    tables/gCharVoices   # used by: see config/symbols.txt
 0x051D40 0x000840 sdata    levels/track_records
 0x052978 0x000044 table    tables/ai_boss_init_2/052978   # used by: ai_boss_init_2
 0x052B8C 0x000044 table    tables/ai_boss_init_1/052b8c   # used by: ai_boss_init_1
@@ -98,7 +98,7 @@
 0x085C04 0x006F82 tiles8   graphics/frontend/credits_cranky/tiles
 0x08CB86 0x006782 tiles8   graphics/frontend/credits_kongs/tiles
 0x093308 0x006202 tiles8   graphics/frontend/credits_krem/tiles
-0x09950E 0x00549E table    tables/fe_cups_win_init/09950e   # used by: fe_cups_win_init
+0x09950E 0x00549E table    tables/gPodiumTiles   # used by: see config/symbols.txt
 0x09E9AC 0x007FE2 tiles4   graphics/frontend/spotscreen/tiles
 0x0A698E 0x007E82 tiles4   graphics/frontend/spotscreen2/tiles
 0x0AE810 0x001542 tiles4   graphics/frontend/spotscreen_palm/tiles
@@ -486,32 +486,8 @@
 0x6438A0 0x001B10 rsprite  graphics/fonts/font_small
 0x6453B0 0x002FB0 rsprite  graphics/fonts/font_medium
 0x648360 0x00B250 rsprite  graphics/fonts/font_name_entry
-0x6535B0 0x001770 logomotion frontend/title_logo_motion
-0x654D20 0x00035C table    tables/fe_cups_win_init/654d20   # used by: fe_cups_win_init
-0x65507C 0x00035C table    tables/fe_cups_win_init/65507c   # used by: fe_cups_win_init
-0x6553D8 0x00035C table    tables/fe_cups_win_init/6553d8   # used by: fe_cups_win_init
-0x655734 0x00035C table    tables/fe_cups_win_init/655734   # used by: fe_cups_win_init
-0x655A90 0x00035C table    tables/fe_cups_win_init/655a90   # used by: fe_cups_win_init
-0x655DEC 0x00035C table    tables/fe_cups_win_init/655dec   # used by: fe_cups_win_init
-0x656148 0x00035C table    tables/fe_cups_win_init/656148   # used by: fe_cups_win_init
-0x6564A4 0x00035C table    tables/fe_cups_win_init/6564a4   # used by: fe_cups_win_init
-0x656800 0x00035C table    tables/fe_cups_win_init/656800   # used by: fe_cups_win_init
-0x656B5C 0x00035C table    tables/fe_cups_win_init/656b5c   # used by: fe_cups_win_init
-0x656EB8 0x00035C table    tables/fe_cups_win_init/656eb8   # used by: fe_cups_win_init
-0x657214 0x00035C table    tables/fe_cups_win_init/657214   # used by: fe_cups_win_init
-0x657570 0x00035C table    tables/fe_cups_win_init/657570   # used by: fe_cups_win_init
-0x6578CC 0x00035C table    tables/fe_cups_win_init/6578cc   # used by: fe_cups_win_init
-0x657C28 0x00035C table    tables/fe_cups_win_init/657c28   # used by: fe_cups_win_init
-0x657F84 0x00035C table    tables/fe_cups_win_process/657f84   # used by: fe_cups_win_process
-0x6582E0 0x00035C table    tables/fe_cups_win_process/6582e0   # used by: fe_cups_win_process
-0x65863C 0x00035C table    tables/fe_cups_win_process/65863c   # used by: fe_cups_win_process
-0x658998 0x00035C table    tables/fe_cups_win_process/658998   # used by: fe_cups_win_process
-0x658CF4 0x00035C table    tables/fe_cups_win_process/658cf4   # used by: fe_cups_win_process
-0x659050 0x00035C table    tables/fe_cups_win_process/659050   # used by: fe_cups_win_process
-0x6593AC 0x00035C table    tables/fe_cups_win_process/6593ac   # used by: fe_cups_win_process
-0x659708 0x00035C table    tables/fe_cups_win_process/659708   # used by: fe_cups_win_process
-0x659A64 0x00035C table    tables/fe_cups_win_process/659a64   # used by: fe_cups_win_process
-0x659DC0 0x000360 table    tables/fe_cups_win_process/659dc0   # used by: fe_cups_win_process
+0x6535B0 0x001770 motion   frontend/title_logo_motion
+0x654D20 0x0053FC motion   frontend/podium_motion
 0x65A120 0x096B8E movie    movies/intro_rareware
 0x6F0CB0 0x02299A movie    movies/intro_nintendo
 0x713650 0x000980 sdata    graphics/sprites/sprite_table

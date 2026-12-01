@@ -1019,3 +1019,32 @@ ovl_b:0x03004DA0 ovl_b_hblank       # hblank: BG2/BG3 affine registers and backd
 0x086544B0 gTitleWingLY
 0x08654870 gTitleWingRX
 0x08654960 gTitleWingRY
+0x08654D20 gPodium2ndX              # cup podium animation (frontend/podium_motion, tools/motion.py): 430 halfwords per table, one per frame
+0x0865507C gPodium2ndY
+0x086553D8 gPodium2ndAngle
+0x08655734 gPodium2ndScaleX
+0x08655A90 gPodium2ndScaleY
+0x08655DEC gPodium1stX
+0x08656148 gPodium1stY
+0x086564A4 gPodium1stAngle
+0x08656800 gPodium1stScaleX
+0x08656B5C gPodium1stScaleY
+0x08656EB8 gPodium3rdX
+0x08657214 gPodium3rdY
+0x08657570 gPodium3rdAngle
+0x086578CC gPodium3rdScaleX
+0x08657C28 gPodium3rdScaleY
+0x08657F84 gPodiumDrift1X
+0x086582E0 gPodiumDrift1Y
+0x0865863C gPodiumDrift1Angle
+0x08658998 gPodiumDrift1ScaleX
+0x08658CF4 gPodiumDrift1ScaleY
+0x08659050 gPodiumDrift2X
+0x086593AC gPodiumDrift2Y
+0x08659708 gPodiumDrift2Angle
+0x08659A64 gPodiumDrift2ScaleX
+0x08659DC0 gPodiumDrift2ScaleY
+0x08051838 gPodiumDrifters          # 2 x 0x24-byte sprite records (sprite, palette, angle/sx/sy/x/y tables, ...) for fe_cups_win_draw_spin
+0x08051884 gPodiumVoiceFrame        # s16 per character: the frame of the podium screen on which the winner's voice plays
+0x08051B90 gCharVoices              # 9 characters x 12 sound IDs (their voice clips, consecutive per character): podium, boss win, gamesfx_play_voice
+0x0809950E gPodiumTiles             # fe_cups_win's background: 677 4bpp tiles, count (u16) 4 bytes before; the last tile runs 2 bytes into spotscreen's tile count, so it stays raw
