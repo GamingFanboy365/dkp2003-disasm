@@ -1348,21 +1348,29 @@
 0x84E0B4 0x00009C steps    handling/turn_steps
 0x84E150 0x00009C steps    handling/bank_steps
 0x84E25C 0x0000D8 startcam camera/race_start
-0x84E3E0 0x00006C table    tables/act_race_monitor/84e3e0   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
-0x84E454 0x000050 table    tables/act_race_monitor/84e454   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
-0x84E4A4 0x000080 table    tables/act_race_monitor/84e4a4   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
-0x84E524 0x000080 table    tables/act_race_monitor/84e524   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
-0x84E5B0 0x0000C4 table    tables/act_race_monitor/84e5b0   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
-0x84E678 0x0000A0 table    tables/act_race_monitor/84e678   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
-0x84E784 0x000068 table    tables/act_race_monitor/84e784   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
-0x84E834 0x000070 table    tables/act_race_monitor/84e834   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
-0x84E8D8 0x000074 table    tables/act_race_monitor/84e8d8   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
-0x84E94C 0x000068 table    tables/act_race_monitor/84e94c   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
-0x84E9D8 0x000078 table    tables/act_race_monitor/84e9d8   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
-0x84EA58 0x000068 table    tables/act_race_monitor/84ea58   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
-0x84EAC0 0x000098 table    tables/act_race_monitor/84eac0   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
-0x84EB58 0x00009C table    tables/act_race_monitor/84eb58   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
-0x84EBF4 0x000068 table    tables/act_race_monitor/84ebf4   # used by: act_race_monitor, fe_boss_win_process, fe_characterselect_process, fe_charsel_draw_stats, fe_cups_process, fe_cups_win2_process, fe_cups_win_init, fe_title_draw_150D6, fe_title_draw_1597E
+0x84E3AC 0x000034 charanim characters/4_funky/anim_0
+0x84E3E0 0x00006C charanim characters/4_funky/anim_1
+0x84E454 0x000050 charanim characters/5_donkey_kong/anim_0
+0x84E4A4 0x000080 charanim characters/5_donkey_kong/anim_1
+0x84E524 0x000080 charanim characters/5_donkey_kong/anim_2
+0x84E5B0 0x0000C4 charanim characters/2_diddy/anim_0
+0x84E678 0x0000A0 charanim characters/1_dixie/anim_0
+0x84E71C 0x000018 charanim characters/7_k_rool/anim_0
+0x84E734 0x000020 charanim characters/7_k_rool/anim_1
+0x84E754 0x000030 charanim characters/7_k_rool/anim_2
+0x84E784 0x000068 charanim characters/7_k_rool/anim_3
+0x84E7FC 0x000018 charanim characters/3_kritter/anim_0
+0x84E814 0x000020 charanim characters/3_kritter/anim_1
+0x84E834 0x000070 charanim characters/3_kritter/anim_2
+0x84E8B0 0x000028 charanim characters/0_klap_trap/anim_0
+0x84E8D8 0x000074 charanim characters/0_klap_trap/anim_1
+0x84E94C 0x000068 charanim characters/0_klap_trap/anim_2
+0x84E9C0 0x000018 charanim characters/6_klump/anim_0
+0x84E9D8 0x000078 charanim characters/6_klump/anim_1
+0x84EA58 0x000068 charanim characters/8_cranky/anim_0
+0x84EAC0 0x000098 charanim characters/8_cranky/anim_1
+0x84EB58 0x00009C charanim characters/8_cranky/anim_2
+0x84EBF4 0x000068 charanim characters/8_cranky/anim_3
 0x84ECA8 0x000008 icons    levels/tracks/54_icons
 0x84ECB0 0x000018 icons    levels/tracks/55_icons
 0x84ECC8 0x000008 icons    levels/tracks/56_icons

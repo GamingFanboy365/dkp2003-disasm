@@ -125,7 +125,7 @@ FRONTEND_UNREFERENCED_PALETTES = ([0x055650 + 0x200 * k for k in range(3)] + [0x
 DEBUG_MENU = [(0x053850, 'palette', 'pal', 0x200), (0x05F692, 'beach_tiles', 'tiles8', None),
               (0x1B8044, 'beach_tilemap', 'gfx', 0x500)]
 
-POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track', 'tiles8n', 'hblocks', 'table', 's32list', 'steps', 'motion', 'odds', 'bossshot', 'startcam', 'glyphs')
+POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track', 'tiles8n', 'hblocks', 'table', 's32list', 'steps', 'motion', 'odds', 'bossshot', 'startcam', 'glyphs', 'charanim')
 SAMPLE_RATES = (8000, 11025, 12000, 13379, 14000, 16000, 22050, 32000, 44100, 48000)
 
 
@@ -367,6 +367,10 @@ def collect(g, data):
         add(b - ROM_BASE, d + 'drag_curve', 's32list', 0x84)
         add(pa - ROM_BASE, d + 'palette_a', 'pal', 0x20)
         add(pb - ROM_BASE, d + 'palette_b', 'pal', 0x20)
+        # their idle animations on the character select screen (tools/charanim.py)
+        import charanim
+        for j, s in enumerate(charanim.sequences(data, 0x511B4 + 0x38 * k)):
+            add(s, d + 'anim_%d' % j, 'charanim', charanim.size(data, s))
     # act_tideanim's palette frames (6 x 256 colours, table at 0x0884E334)
     for k in range(6):
         add(u32(0x84E334 + 4 * k) - ROM_BASE, 'levels/tide_palettes/%d' % k, 'pal', 0x200)

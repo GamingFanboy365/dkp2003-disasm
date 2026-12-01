@@ -85,3 +85,27 @@ at most 32) and read entry *index* of `accel_curve` while A is held, of
 `drag_curve` otherwise. So `accel_curve` is the acceleration profile (Diddy:
 196 at a standstill, a peak of 655 at entry 15, 0 at top speed) and
 `drag_curve` the slowing down (Diddy: -131 to -655).
+
+## The front-end record and the idle animations
+
+Besides the handling record, each character has a 0x38-byte front-end
+record in `gFeCharacters` (`0x080511B4`, same order):
+
+| Offset | Meaning |
+|---|---|
+| `+0x00`, `+0x04` | the character select sprite and its palette |
+| `+0x08`, `+0x0C` | the sprite and palette used on the (unused) cup podium |
+| `+0x10`, `+0x14` | the list of idle animations and how many there are |
+| `+0x1C`..`+0x24` | three consecutive sound IDs (`+0x24` is played by `act_race_monitor`) |
+| `+0x28`..`+0x34` | small ratings, 1–5 (K. Rool: 5, 1, 5, 2) |
+
+On the character select screen, `fe_characterselect_process` plays the
+idle animations: a sequence is `{unused, delay, step, ..., 0}`, each step
+being a frame of the select sprite plus one, shown for `delay` frames. When
+one ends, the character holds still for 40–71 frames (random) and then
+plays another of its sequences, picked at random. Dixie and Diddy have one
+sequence, Funky and Klump two, Klap Trap, Kritter and Donkey Kong three,
+K. Rool and Cranky four. `make extract` writes them as
+`characters/<n>_<name>/anim_<k>.txt` ([`tools/charanim.py`](../tools/charanim.py)).
+The first word (0–4) is not read by any code found.
+
