@@ -259,6 +259,13 @@ def collect(g, data):
         for k, m in enumerate(maps):
             add(m, d + 'tilemap' + ('_%d' % (k + 1) if k else ''), 'gfx', 4 + 2 * u16(m) * u16(m + 2))
         add(pal, d + 'palette', 'pal', 0x200)
+    # per-scanline colour gradients (160 colours, one per line; HBlank)
+    for off, name in ((0x63BBE0, 'title_gradient_1'), (0x63BD20, 'title_gradient_2'), (0x63BE60, 'title_gradient_3'),
+                      (0x63BFA0, 'cranky/gradient'), (0x63C0E0, 'boss_win/gradient')):
+        add(off, 'graphics/frontend/' + name, 'pal', 0x140)
+    # act_tideanim's palette frames (6 x 256 colours, table at 0x0884E334)
+    for k in range(6):
+        add(u32(0x84E334 + 4 * k) - ROM_BASE, 'levels/tide_palettes/%d' % k, 'pal', 0x200)
     for off in FRONTEND_UNREFERENCED_PALETTES:
         add(off, 'graphics/frontend/unreferenced_palettes/%06x' % off, 'pal', 0x200)
     # the music: every track of the 28 songs (tools/music.py)
