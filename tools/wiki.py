@@ -227,8 +227,8 @@ ITEM_TEXT = {
                   "Weapon type 8 (<code>weapon_fire_blue_zinger</code>, object class 0x17, the ''blue zinger''). The race monitor tracks its progress (<code>racemonitorBlueZingerProgress</code>). Tested in mGBA: fired from 6th place, it overtook the racers in 4th, 3rd and 2nd place in turn and reached the leader about 160 frames (under three seconds) later. Cups weights: 35, 25, 15, 15 for 2nd to 5th place, 0 otherwise."),
     'Zinger': ("A Zinger dropped just behind the plane as a hazard for whoever is following. It comes alone or as a set of three, and the leader gets it most often, as a way to defend first place.",
                "Weapon types 1 (one) and 2 (three) (<code>weapon_fire_yellow_zinger</code>, object class 0x15, the ''yellow zinger''). Tested in mGBA: the Zinger appears about 10 units behind the plane. Cups weights for the leader: 30 (one) and 20 (three)."),
-    'TNT Barrel': ("A TNT Barrel thrown forward from the plane, into the path of the racers ahead. It is one of the most common items in the middle of the pack. In the [[Jungle Jig]] battle arena, TNT launchers also fire barrels on their own.",
-                   "Weapon type 5 (<code>weapon_drop_tnt_barrel</code>, object class 0x22). Tested in mGBA: the barrel is about 20 units ahead of the plane a quarter of a second after use. Cups weights: 10 to 30 at every position. Battle arenas can also place ''tnt_launcher'' objects."),
+    'TNT Barrel': ("A TNT Barrel thrown forward from the plane. About half a second later it sends the user surging forward at more than double speed, like a big [[Zipper]], while the barrel itself threatens the racers ahead. It is one of the most common items in the middle of the pack. In the [[Jungle Jig]] battle arena, TNT launchers also fire barrels on their own.",
+                   "Weapon type 5 (<code>weapon_drop_tnt_barrel</code>, object class 0x22). Tested in mGBA: the barrel is about 20 units ahead of the plane a quarter of a second after use; about 30 frames after use the user's speed jumps from about 820 to about 1790 and the racer gets the same flag a zipper sets (<code>0x01000000</code> in racer flags <code>+0xA0</code>). Over two seconds the plane covered 703 units, against 370 without the item. Cups weights: 10 to 30 at every position. Battle arenas can also place ''tnt_launcher'' objects."),
     'Rambi': ("The Rambi item makes the racer invincible for a few seconds and gives an instant burst of speed: hits from other racers' weapons have no effect. It is mostly given to racers at the back, who also keep it for longer.",
               "Weapon type 6. Tested in mGBA: the speed jumped from 811 to 956 on use. It calls <code>racer_start_invincible</code> (or <code>comp_start_invincible</code> for computer players), which sets the invincibility flag and a timer of 300 frames, extended by the racer's item level."),
     'Wrench Barrel': ("The Wrench Barrel calls down lightning on the racers ahead. It is the rarest catch-up item and mostly reaches the last few places.",
@@ -426,10 +426,10 @@ Sixteen race courses, each also flown in reverse under another name, four boss c
 page('Diddy Kong Pilot (2003) glitches', """%s, being a prototype, has a few bugs.
 
 == Endless buzzing ==
-If a racer flies through a [[Zipper]] while a [[Pink Buzz]] is attached to them, the buzz is destroyed but its "attached" sound starts again and never stops, so the buzzing plays for the rest of the race.
+If a racer gets a zipper boost (from a [[Zipper]] or a [[TNT Barrel]]) while a [[Pink Buzz]] is attached to them, the buzz is destroyed but its "attached" sound starts again and never stops, so the buzzing plays for the rest of the race.
 
 == Technical details ==
-%sThe Pink Buzz code (object class 22) destroys itself when its victim's zipper flag is set, but then falls through to the code that restarts the buzz sound when no sound is playing. Returning after the destroy call fixes it.
+%sThe Pink Buzz code (object class 22) destroys itself when its victim's zipper flag (<code>0x01000000</code>, also set by the TNT Barrel's boost) is set, but then falls through to the code that restarts the buzz sound when no sound is playing. Returning after the destroy call fixes it.
 """ % (G, tech_note()))
 
 for t, body in pages.items():

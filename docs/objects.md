@@ -164,7 +164,7 @@ player's slot in a saved race and pressing B:
 |---|---|---|
 | 1 / 2 | Zinger, three Zingers (`weapon_fire_yellow_zinger`, class 0x15) | a Zinger about 10 units behind the plane; 2 counts down 2 → 9 → 1 |
 | 3 / 4 | Pink Buzz, three Pink Buzzes (`weapon_fire_red_zinger`, class 0x16) | fired ahead at the racer in front; 4 counts down 4 → 10 → 3 |
-| 5 | TNT Barrel (`weapon_drop_tnt_barrel`, class 0x22) | about 20 units ahead after a quarter second |
+| 5 | TNT Barrel (`weapon_drop_tnt_barrel`, class 0x22) | thrown about 20 units ahead; about 30 frames later the user is boosted (speed about 820 → 1790) and gets the zipper flag `0x01000000` |
 | 6 | invincibility (`racer_start_invincible`) | invincible flag, speed 811 → 956 at once |
 | 7 | lightning (`weapon_cast_lightning`) | a lightning object (class 0x24) at a racer far ahead |
 | 8 | Blue Buzz (`weapon_fire_blue_zinger`, class 0x17) | overtook the 4th, 3rd and 2nd placed racers and reached the leader in about 160 frames |
