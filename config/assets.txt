@@ -6,19 +6,10 @@
 0x03EE98 0x000202 table    tables/gAsinTable   # used by: see config/symbols.txt
 0x03F09A 0x000402 table    tables/gAtanTable   # used by: see config/symbols.txt
 0x03F49C 0x010000 table    tables/gReciprocalTable   # used by: see config/symbols.txt
-0x04F770 0x000050 table    tables/obj_remove_static_hit/04f770   # used by: obj_remove_static_hit
-0x04F7F4 0x000050 table    tables/obj_remove_vector_hit/04f7f4   # used by: obj_remove_vector_hit
-0x05017C 0x000060 table    tables/init_comp_player/05017c   # used by: init_comp_player
-0x050F5C 0x000048 table    tables/hits_find_play_area/050f5c   # used by: hits_find_play_area
-0x0515A0 0x000058 table    tables/fe_draw_title/0515a0   # used by: fe_draw_title
 0x051654 0x000120 table    tables/gCups   # used by: see config/symbols.txt
 0x051AD4 0x000044 table    tables/gSoundVolumeCurve   # used by: see config/symbols.txt
 0x051B90 0x0001B0 table    tables/gCharVoices   # used by: see config/symbols.txt
 0x051D40 0x000840 sdata    levels/track_records
-0x052978 0x000044 table    tables/ai_boss_init_2/052978   # used by: ai_boss_init_2
-0x052B8C 0x000044 table    tables/ai_boss_init_1/052b8c   # used by: ai_boss_init_1
-0x053604 0x000044 table    tables/weaponbossManager/053604   # used by: weaponbossManager
-0x053800 0x000050 table    tables/obj_check_hits/053800   # used by: obj_check_hits
 0x053850 0x000200 pal      graphics/debug_menu/palette
 0x053A50 0x000A00 table    tables/unreferenced/053a50   # used by: nothing found
 0x054450 0x000200 pal      graphics/frontend/cranky/palette
@@ -207,7 +198,7 @@
 0x294C34 0x000064 grid     levels/25/horizon_c
 0x294C98 0x0000C4 grid     levels/25/horizon_a
 0x294D5C 0x000094 grid     levels/25/horizon_b
-0x294DF0 0x0000D0 table    tables/fe_cups_process/294df0   # used by: fe_cups_process, fe_options_process, fe_spotscreen_process, fe_title_draw_150D6, fe_tracks_process
+0x294DF0 0x0000D0 rsprite  graphics/frontend/menu_arrows
 0x294EC0 0x000CF0 rsprite  graphics/sprites/049
 0x295BB0 0x000460 rsprite  graphics/sprites/049_2
 0x296010 0x0001E0 rsprite  graphics/sprites/049_3
@@ -348,7 +339,7 @@
 0x638C30 0x000020 pal      graphics/sprites/042_palette
 0x638C50 0x000560 rsprite  graphics/sprites/042
 0x6391B0 0x000060 rsprite  graphics/sprites/042_2
-0x639220 0x0001C0 table    tables/init_life_meter/639220   # used by: init_life_meter
+0x639220 0x0001C0 rsprite  graphics/hud/life_meter
 0x6393E0 0x000100 pal      levels/tracks/54_sky
 0x6394E0 0x000100 pal      levels/tracks/55_sky
 0x6395E0 0x000100 pal      levels/tracks/56_sky

@@ -206,6 +206,9 @@ def tables(g, data, out):
         piece = data[a:b]
         if piece.count(0) + piece.count(0xFF) == len(piece):
             continue                                   # fill
+        text = piece.rstrip(b'\0')
+        if text and b'\0' not in text and all(32 <= c < 127 or c == 10 for c in text):
+            continue                                   # a message string (assert, debug print): stays as code text
         u = sorted(users(a))
         sym = names.get(a + ROM_BASE, '')
         if sym and not sym.startswith('gUnk'):
@@ -384,6 +387,10 @@ def collect(g, data):
         for t in range(ntracks):
             o = u32(tlist - ROM_BASE + 4 * t) - ROM_BASE
             add(o, 'audio/songs/song_%02d_track_%02d' % (k, t), 'track', music.track_size(data, o))
+    # the menus' up/down arrows (2 frames), just before sprite 049: nothing in the sprite table points at it
+    add(0x294DF0, 'graphics/frontend/menu_arrows', 'rsprite')
+    # the boss levels' life meter (init_life_meter): 9 one-tile frames, also outside the sprite table
+    add(0x639220, 'graphics/hud/life_meter', 'rsprite')
     # front-end fonts: Rare sprite containers with one frame per character
     # (ASCII 33..126 for the first two; the NAME screen's big letters, each
     # followed by its shadow, for the third)

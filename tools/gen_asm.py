@@ -22,6 +22,24 @@ md_a = cs.Cs(cs.CS_ARCH_ARM, cs.CS_MODE_ARM)
 SMALL_DATA = 64   # gaps up to this size are emitted as .byte, larger as .incbin
 
 
+def text_runs(b):
+    """A gap made only of printable strings (at least 8 characters each),
+    each followed by zero bytes -> [(string, zeros)], else None."""
+    out, i = [], 0
+    while i < len(b):
+        j = i
+        while j < len(b) and (32 <= b[j] < 127 or b[j] == 10):
+            j += 1
+        k = j
+        while k < len(b) and b[k] == 0:
+            k += 1
+        if j - i < 8 or k == j:
+            return None
+        out.append((b[i:j].decode('ascii'), k - j))
+        i = k
+    return out or None
+
+
 class Gen:
     def __init__(self, rom, db, cfg, raw, names, files, ram_names=None, noptr=(), assets=()):
         self.rom = rom
@@ -583,7 +601,13 @@ class Gen:
             k = bisect.bisect_right(self.breaks, off)
             nxt = min(end, self.breaks[k]) if k < len(self.breaks) else end
             n = nxt - off
-            if n > SMALL_DATA:
+            text = text_runs(rom.d[off:nxt])
+            if text:
+                for s, pad in text:
+                    out.append('\t.ascii "%s"' % s.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n'))
+                    if pad:
+                        out.append('\t.byte ' + ', '.join(['0x00'] * pad))
+            elif n > SMALL_DATA:
                 out.append('\t.incbin "baserom.gba", 0x%X, 0x%X' % (off, n))
             else:
                 bs = rom.d[off:nxt]
