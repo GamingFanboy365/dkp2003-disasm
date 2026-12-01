@@ -12,8 +12,8 @@ Every sound is described by a 0x44-byte record whose first word is its type:
 | Type | Contents |
 |---|---|
 | `0x20` | one sample: mode, rate, base note, start, length, end (last byte), then volume/envelope bytes (99, 99, 99, 99) and sometimes vibrato values |
-| `0x23` | keyboard split: `+0x1C` points to 128 bytes (note → index), `+0x20` to a list of `0x20` records |
-| `0x22` | drum kit: the same shape; notes 24–58 are the drums. Note-on replaces the note with the drum record's base note, so each drum plays at its own pitch (a split keeps the played note) |
+| `0x23` | keyboard split: `+0x1C` points to a 256-byte note map (note → index; songs only play notes 0–127), `+0x20` to a list of `0x20` records: all eight splits share `gSplitSamples` (27 records) |
+| `0x22` | drum kit: the same shape, with its own list `gDrumSamples` (35 records); notes 24–58 are the drums. Note-on replaces the note with the drum record's base note, so each drum plays at its own pitch (a split keeps the played note) |
 
 The mode is 1–4. The mixer (in `audio_arm.s`, where a voice reaches the
 record's end) stops the voice in modes 1 and 3, and in modes 2 and 4 moves the
@@ -24,7 +24,10 @@ play position back by `length` bytes: those samples loop over their last
 * `gMusicProgramMap` (`0x08850948`): 128 bytes mapping a song's program
   number to one of the 41 music instruments (`0xFF` = none). Programs 0–39
   map to themselves and 127 to the drum kit.
-* `gMusicInstruments` (`0x0885010C`): the 41 music instruments.
+* `gMusicInstruments` (`0x0885010C`): the 41 music instruments. Eight are
+  keyboard splits (1, 2, 5, 6, 8, 16, 19, 24) and 40 is the drum kit; `make
+  extract` writes their note maps as `audio/keymaps/instrument_NN.txt`, one
+  line per run of notes (`tools/keymap.py`).
 
 The 343 samples are 8-bit signed PCM; `make extract` writes them as WAV files
 (`assets/audio/samples/`, see the README).

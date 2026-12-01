@@ -125,7 +125,7 @@ FRONTEND_UNREFERENCED_PALETTES = ([0x055650 + 0x200 * k for k in range(3)] + [0x
 DEBUG_MENU = [(0x053850, 'palette', 'pal', 0x200), (0x05F692, 'beach_tiles', 'tiles8', None),
               (0x1B8044, 'beach_tilemap', 'gfx', 0x500)]
 
-POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track', 'tiles8n', 'hblocks', 'table', 's32list', 'steps', 'motion', 'odds', 'bossshot', 'startcam', 'glyphs', 'charanim')
+POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track', 'tiles8n', 'hblocks', 'table', 's32list', 'steps', 'motion', 'odds', 'bossshot', 'startcam', 'glyphs', 'charanim', 'keymap')
 SAMPLE_RATES = (8000, 11025, 12000, 13379, 14000, 16000, 22050, 32000, 44100, 48000)
 
 
@@ -189,6 +189,7 @@ def tables(g, data, out):
         return u
 
     covered = sorted((o, o + s) for o, s, t, n in out)
+    asset_starts = {o + ROM_BASE for o, s, t, n in out}
     cuts = sorted(set(dl) | {a for a, b in covered} | {b for a, b in covered} | {len(data)})
     ptrs = sorted(g.dptr)
     res = []
@@ -204,6 +205,8 @@ def tables(g, data, out):
         if i < len(ptrs) and ptrs[i] < b:
             continue                                   # holds pointers: stays symbolic
         piece = data[a:b]
+        if any(w in asset_starts for w in struct.unpack_from('<%dI' % ((b - (a + 3 & ~3)) // 4), data, a + 3 & ~3)):
+            continue                                   # points at an asset (e.g. a sample definition): stays symbolic
         if piece.count(0) + piece.count(0xFF) == len(piece):
             continue                                   # fill
         text = piece.rstrip(b'\0')
@@ -350,6 +353,12 @@ def collect(g, data):
     for off, name in odds.ODDS_TABLES:
         add(off, 'items/odds_' + name, 'odds', odds.ODDS_SIZE)
     add(0x85003C, 'items/boss_shot_speed', 'bossshot', odds.SHOT_SIZE)
+    # note maps of the keyboard-split and drum-kit music instruments (tools/keymap.py)
+    import keymap
+    for k in range(41):
+        rec = u32(0x85010C + 4 * k) - ROM_BASE
+        if u32(rec) in (0x22, 0x23):
+            add(u32(rec + 0x1C) - ROM_BASE, 'audio/keymaps/instrument_%02d' % k, 'keymap', keymap.SIZE)
     # the camera swing at the start of a race (tools/startcam.py)
     import startcam
     add(0x84E25C, 'camera/race_start', 'startcam', startcam.SIZE)

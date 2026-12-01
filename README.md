@@ -5,7 +5,7 @@ for the Game Boy Advance.  `make compare` rebuilds a ROM that is byte-identical
 to the original.
 
 **Status:** byte-identical and shiftable build; all 903 function entries
-named; 99.9% of the ROM identified (code, 1973 assets and named tables; the
+named; 99.9% of the ROM identified (code, 1968 assets and named tables; the
 13.6 KB left raw is named or explained). Still open: what many table fields
 mean (the characters' are in [`docs/characters.md`](docs/characters.md)). Details under [Status / TODO](#status--todo).
 
@@ -45,7 +45,7 @@ pulled from `baserom.gba` with `.incbin`.
 
 ## Assets: graphics, levels and audio
 
-`config/assets.txt` lists 1973 assets (about 12.0 MB, 97% of the ROM)
+`config/assets.txt` lists 1968 assets (about 12.0 MB, 97% of the ROM)
 found from the game's own tables: the level headers at `0x087146C0`, the track
 records at `0x08051D40`, the sprite table at `0x08713650`, the instrument
 definitions of the sound bank, and front-end graphics found with an mGBA DMA
@@ -71,12 +71,13 @@ offsets, sizes and types.
 | Tables (4) | `*.s` | level headers, track records, sprite table, with symbolic pointers |
 | Sprites (420) | `*.png` + `*.json` | Rare's sprite containers, decoded (below): one indexed PNG sprite sheet per set, colour 0 transparent, in the set's palette; two outside the sprite table: the menus' arrows (`graphics/frontend/menu_arrows`) and the boss life meter (`graphics/hud/life_meter`) |
 | Music tracks (215) | `audio/songs/song_NN_track_TT.txt` | every track of the 28 songs, one sequencer command per line (`tempo`, `wait`, `on`, `off`, `ctrl`, `prog`, `bend`, `end`; [`tools/music.py`](tools/music.py)); `audio/music/*.mid` are a listen-only view |
+| Note maps (9) | `audio/keymaps/instrument_NN.txt` | which sample each note plays on the eight keyboard-split instruments and the drum kit, one line per run of notes ([`docs/audio.md`](docs/audio.md)) |
 | Audio samples (343) | `*.wav` | 8-bit mono PCM at the sample's own rate (8000–48000 Hz) |
 | Animation scripts (1) | `graphics/sprites/anims.s` | every sprite animation, written with `anim_*` macros (frames, delay, goto, stop); three of them are unused |
 | Front-end text (1) | `text/frontend.txt` | all menu and dialogue text, one string per line, plus the six language tables (below) |
 | Tilemaps (2) | `*.bin` | front-end BG tilemaps |
 | Fonts (3) | `graphics/fonts/*.png` + `*.json`, `*_glyphs.txt`, `*_palette.pal` | the front end's small and medium fonts (a blank frame, then ASCII `!` to `~` without `*`) and the NAME screen's big letters; each font's glyph table gives the sprite frame and width of every text code ([`tools/glyphs.py`](tools/glyphs.py)) |
-| Tables (33) | `tables/<user>/<offset>.txt`, `tables/<name>.txt` | every other pointer-free data block, as hex, named after the code that uses it (or its symbol); the header lists all its users. The field meanings of most are not worked out |
+| Tables (19) | `tables/<user>/<offset>.txt`, `tables/<name>.txt` | every other pointer-free data block, as hex, named after the code that uses it (or its symbol); the header lists all its users. The field meanings of most are not worked out |
 | Characters (9) | `characters/<n>_<name>/record.s`, `accel_curve.txt`, `drag_curve.txt`, `palette_*.pal`, `anim_*.txt` | each character's handling: turn speed, top speed, climb and dive, the speed curves, with the fields named, and their idle animations on the character select screen ([`docs/characters.md`](docs/characters.md)) |
 | Intro movies (2) | `movies/*.png` + `*.json` | the boot movies (below): every frame of 240 × 160, one below the other, in the movie's palette |
 | Track-select icons (24) | `levels/tracks/NN_icons.s` | where each course's theme icons sit on the track-select map, one `map_icon x, y` each |
@@ -408,7 +409,7 @@ Where the disassembly stands (measured; `make compare` is the reference):
 |---|---|
 | Matching build | byte-identical (`dkp.gba: OK`), and shiftable |
 | Functions | all 903 entries found and named (some names are still guesses); no branch is left as raw bytes |
-| ROM identified | 99.9%: 0.24 MB of code, 11.95 MB in 1973 assets (including the named tables), the rest symbolic data; 13.6 KB left raw, all named or explained (the SDK debug font `gDebugFont`, the audio error strings, zero fill and the header's logo area) |
+| ROM identified | 99.9%: 0.24 MB of code, 11.95 MB in 1968 assets (including the named tables), the rest symbolic data; 13.6 KB left raw, all named or explained (the SDK debug font `gDebugFont`, the audio error strings, zero fill and the header's logo area) |
 | Field meanings | open for most of the `tables/` blocks and a few level fields |
 | C decompilation | not a goal: the assembly, names and docs are the reference |
 

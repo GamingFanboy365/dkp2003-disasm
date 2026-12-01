@@ -1402,20 +1402,15 @@
 0x84FDDC 0x000120 odds     items/odds_boss_k_rool_dk
 0x85003C 0x000060 bossshot items/boss_shot_speed
 0x850948 0x000100 table    tables/gMusicProgramMap   # used by: see config/symbols.txt
-0x850A48 0x000100 table    audio/tables/850a48   # used by: nothing found
-0x850B48 0x000100 table    audio/tables/850b48   # used by: nothing found
-0x850C48 0x000100 table    audio/tables/850c48   # used by: nothing found
-0x850D48 0x000100 table    audio/tables/850d48   # used by: nothing found
-0x850E48 0x000100 table    audio/tables/850e48   # used by: nothing found
-0x850F48 0x000100 table    audio/tables/850f48   # used by: nothing found
-0x851048 0x000100 table    audio/tables/851048   # used by: nothing found
-0x851148 0x000100 table    audio/tables/851148   # used by: nothing found
-0x851248 0x000100 table    audio/tables/851248   # used by: nothing found
-0x852228 0x000044 table    audio/tables/852228   # used by: nothing found
-0x853CFC 0x000044 table    audio/tables/853cfc   # used by: audio_asmprocess_err_ret
-0x854290 0x000044 table    audio/tables/854290   # used by: audio_asmprocess_err_ret
-0x855858 0x000044 table    audio/tables/855858   # used by: audio_asmprocess_err_ret
-0x85622C 0x000044 table    audio/tables/85622c   # used by: audio_asmprocess_err_ret
+0x850A48 0x000100 keymap   audio/keymaps/instrument_01
+0x850B48 0x000100 keymap   audio/keymaps/instrument_02
+0x850C48 0x000100 keymap   audio/keymaps/instrument_05
+0x850D48 0x000100 keymap   audio/keymaps/instrument_06
+0x850E48 0x000100 keymap   audio/keymaps/instrument_08
+0x850F48 0x000100 keymap   audio/keymaps/instrument_16
+0x851048 0x000100 keymap   audio/keymaps/instrument_19
+0x851148 0x000100 keymap   audio/keymaps/instrument_24
+0x851248 0x000100 keymap   audio/keymaps/instrument_40
 0x857600 0x001CD0 sample   audio/samples/000_11025hz
 0x8592D0 0x000C76 sample   audio/samples/001_11025hz
 0x859F46 0x001EE1 sample   audio/samples/002_11025hz

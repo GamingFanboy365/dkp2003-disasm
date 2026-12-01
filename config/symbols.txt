@@ -1073,3 +1073,5 @@ ovl_b:0x03004DA0 ovl_b_hblank       # hblank: BG2/BG3 affine registers and backd
 0x080511B4 gFeCharacters            # 9 x 0x38 front-end character records: +0 select sprite, +4 palette, +8/+0xC podium sprite and palette, +0x10/+0x14 idle animations and count (tools/charanim.py), +0x1C..+0x24 sound IDs, +0x28.. select-screen ratings
 0x08294DF0 gMenuArrowSprite         # Rare sprite container (2 frames): the menus' up/down arrows; not in the sprite table
 0x08639220 gLifeMeterSprite         # Rare sprite container (9 one-tile frames): the boss-level life meter (init_life_meter)
+0x088501B0 gSplitSamples            # 27 one-sample records shared by the keyboard-split music instruments (indexed by their note maps)
+0x0885021C gDrumSamples             # 35 one-sample records of the drum kit (music instrument 40), indexed by its note map
