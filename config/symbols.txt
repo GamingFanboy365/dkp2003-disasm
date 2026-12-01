@@ -981,4 +981,6 @@ ovl_b:0x03004DA0 ovl_b_hblank       # hblank: BG2/BG3 affine registers and backd
 0x08023B48 player_boss_particles    # particles from the plane's velocity, using gPlayerBossAi+0xE8/+0xEC; not seen running in the test race
 0x08021358 winlevel_path_eval       # (obj, i): a cubic spline over path records of 0x74 bytes (5 terms, __muldi3), as cam_path_eval; the win-level camera
 0x0803F49C gReciprocalTable         # 16384 u32: entry i = 2^32 / i rounded to nearest (0 and 1: 0xFFFFFFFF); division by multiplication (3D projection, menus)
+0x081108A0 gHorizonBlocks           # 370 blocks of 4 x 4 text-BG map entries; horizon_a/b cells are block numbers (race_setup_ovl_a)
 0x081136E0 gGroundBlocks            # 42134 blocks of 4 x 4 one-byte tile numbers (16 bytes), shared by every level's ground map (level +0x14); ovl_a_render copies them into the affine BG map
+0x08715A68 gSpriteViewFrames        # 65 x 65 bytes: rotation frame of a 3D-rendered sprite by two view angles (obj_draw_all, row*65 + column, each angle >> 9)

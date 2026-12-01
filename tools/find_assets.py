@@ -91,7 +91,7 @@ TRACK_FIELDS = {0x0C: ('palette', 'pal'), 0x10: ('sky', 'pal'), 0x14: ('map', 'r
                 0x28: ('icons', 'icons')}
 
 # from the DMA survey (tools/emu): front-end tilesets (offset of the u16 count)
-FRONTEND_TILESETS = [(0x0A698E, 4), (0x0AE810, 4), (0x102A54, 8)]
+FRONTEND_TILESETS = []
 # full-screen front-end pictures, from the code that loads them (pal_load,
 # and DMA of a tileset whose u16 tile count precedes it and of 32 x 20 maps
 # with a u16 width, height header): name, tileset (at its count), bpp,
@@ -108,8 +108,15 @@ FRONTEND_SCREENS = [
     ('menu_girders', 0x0B4D54, 8, [0x1BF414], 0x055E50),
     ('menu_lava', 0x0B9D16, 8, [0x1BF918], 0x056050),
     ('podium', None, None, [0x1B9C68, 0x1BA16C, 0x1BA670], 0x054C50),   # fe_cups_win (its tiles: raw)
-    ('spotscreen', None, None, [], 0x055050),                 # fe_spotscreen, fe_spotscreen2
+    ('spotscreen', 0x09E9AC, 4, [0x1BAB74], 0x055050),        # fe_spotscreen: team select (the code
+                                                               # points at this tileset's count)
+    ('spotscreen2', 0x0A698E, 4, [0x1BB4D8], 0x055050),       # fe_spotscreen2: the same picture
+    ('spotscreen_palm', 0x0AE810, 4, [0x1BBE3C], 0x055050),   # fe_spotscreen: the palm-tree column
+    ('cups_win2', 0x102A54, 8, [0x1BD108, 0x1BE50C], 0x055450),  # fe_cups_win2: FINISHED banner, clouds
 ]
+# palettes in the front-end palette area that nothing points to
+FRONTEND_UNREFERENCED_PALETTES = ([0x055650 + 0x200 * k for k in range(3)] + [0x056250 + 0x200 * k for k in range(9)] +
+                                  [0x05AA50 + 0x200 * k for k in range(9)] + [0x05BE50 + 0x200 * k for k in range(3)])
 # the unused debug menu (dbg_setup_screen, from its DMA transfers in mGBA):
 # the beach title background (8bpp, BG1) with its palette and 32x20 map.
 # The game copies 0x800 bytes of map (0x300 past its end) and 8 KB of font
@@ -118,7 +125,7 @@ FRONTEND_SCREENS = [
 DEBUG_MENU = [(0x053850, 'palette', 'pal', 0x200), (0x05F692, 'beach_tiles', 'tiles8', None),
               (0x1B8044, 'beach_tilemap', 'gfx', 0x500)]
 
-POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track')
+POINTER_FREE = ('pal', 'tiles4', 'tiles8', 'gfx', 'rsprite', 'sample', 'blocks', 'movie', 'track', 'tiles8n', 'hblocks')
 SAMPLE_RATES = (8000, 11025, 12000, 13379, 14000, 16000, 22050, 32000, 44100, 48000)
 
 
@@ -187,6 +194,18 @@ def collect(g, data):
                 add(p, 'levels/%02d/%s' % (L, fname), typ, grid.size(data, p))
             else:
                 add(p, 'levels/%02d/%s' % (L, fname), typ)
+    # animated ground tiles (level header +0x08, only level 02 has them):
+    # {u32 count, descriptor*}; descriptor {u16 ?, u16 tiles per frame,
+    # u16 frames, u16 delay, frame*[frames]}; the frames are 8bpp tiles
+    for L in range(1, NLEVELS):
+        p = ptr(LEVELS + L * LEVEL_SIZE + 0x08)
+        if p is None or u32(p) != 1:
+            continue
+        dsc = u32(p + 4) - ROM_BASE
+        per, nf = u16(dsc + 2), u16(dsc + 4)
+        frames = [u32(dsc + 8 + 4 * k) - ROM_BASE for k in range(nf)]
+        if frames == [frames[0] + 64 * per * k for k in range(nf)]:
+            add(frames[0], 'levels/%02d/bg_b_frames' % L, 'tiles8n', 64 * per * nf)
     # the boss levels (17-20, 26-33) all use one set of checkpoints, edges,
     # flyby and camera paths (0x819AF4, named under level 17); the ROM also
     # holds 11 identical copies of that set that nothing points to
@@ -205,6 +224,8 @@ def collect(g, data):
     # the 4 x 4-tile blocks the ground maps are made of (tools/blocks.py)
     grounds = [o for o, (n, s, t) in assets.items() if n.endswith('/ground') and t == 'grid']
     add(0x1136E0, 'levels/ground_blocks', 'blocks', blocks.size(data, grounds))
+    # the horizon blocks (tools/blocks.py), from 0x1108A0 up to the ground blocks
+    add(0x1108A0, 'levels/horizon_blocks', 'hblocks', 0x1136E0 - 0x1108A0)
     # --- tracks ---
     for t in range(NTRACKS):
         base = TRACKS + t * TRACK_SIZE
@@ -238,6 +259,8 @@ def collect(g, data):
         for k, m in enumerate(maps):
             add(m, d + 'tilemap' + ('_%d' % (k + 1) if k else ''), 'gfx', 4 + 2 * u16(m) * u16(m + 2))
         add(pal, d + 'palette', 'pal', 0x200)
+    for off in FRONTEND_UNREFERENCED_PALETTES:
+        add(off, 'graphics/frontend/unreferenced_palettes/%06x' % off, 'pal', 0x200)
     # the music: every track of the 28 songs (tools/music.py)
     import music
     for k in range(u32(music.SONG_COUNT)):

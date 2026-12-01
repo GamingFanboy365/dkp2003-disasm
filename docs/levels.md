@@ -103,9 +103,16 @@ preview; not read back). Checked in mGBA: with every cell of Steamy
 Swoop's ground set to the grass block, the race is flown over grass.
 
 The **horizon** maps (`+0x1C`, `+0x20`, `+0x24`; 16–32 × 3–5) are
-scrolled with wrap-around as the camera turns (`ovl_a_stream_map`). Their
-cells are not plain text-BG entries; what exactly they index is not known
-yet.
+scrolled with wrap-around as the camera turns (`ovl_a_stream_map`). In
+`horizon_a` and `horizon_b` a cell is the number of a block in
+`gHorizonBlocks` (`0x081108A0`, up to the ground blocks): 370 blocks of
+4 × 4 text-BG map entries (tile, flips, palette bank), which
+`race_setup_ovl_a` copies into the BG map at `0x06000180` (block × 16 +
+row × 4 + column; read from the code). `make extract` writes the table as
+`assets/levels/horizon_blocks.txt`. Two things are still open: the boss
+levels' horizon cells start around 0x79C, past the table, and `horizon_c`
+holds values up to 42132 (level 17's is 32 × 32), so it is probably not a
+horizon of the same kind.
 
 ## Hit polygons (`hits`)
 

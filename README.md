@@ -39,7 +39,7 @@ with `.incbin`.
 
 ## Assets: graphics, levels and audio
 
-`config/assets.txt` lists 1798 assets (about 11.7 MB, 95% of the ROM)
+`config/assets.txt` lists 1830 assets (about 11.8 MB, 96% of the ROM)
 found from the game's own tables: the level headers at `0x087146C0`, the track
 records at `0x08051D40`, the sprite table at `0x08713650`, the instrument
 definitions of the sound bank, and front-end graphics found with an mGBA DMA
@@ -55,6 +55,8 @@ offsets, sizes and types.
 | Checkpoints (42) | `levels/NN/checkpoints*.s` | the lines that count laps, one `checkpoint x, z, next, prev, nx, nz, d` each |
 | Hit polygons (21) | `levels/NN/hits.txt` | the ground's polygons as text: the play area, then `poly <drag> <kind>` and the vertices; the build computes boxes, grid masks and edge deltas |
 | Track edges (84) | `levels/NN/edges_*.s` | the inside and outside walls of each track, one `track_edge` per segment |
+| Horizon blocks (1) | `levels/horizon_blocks.txt` | the 370 blocks of 4 × 4 BG map entries the horizon maps are built from (`gHorizonBlocks`) |
+| Animated tiles (1) | `levels/02/bg_b_frames.png` | Jungle Jostle's animated water: 8 frames of 20 tiles (level header `+0x08`) |
 | Ground blocks (1) | `levels/ground_blocks.txt` | the 42134 blocks of 4 × 4 tiles the ground maps are built from (`gGroundBlocks`), one per line ([`tools/blocks.py`](tools/blocks.py)) |
 | Ground and horizon maps (52) | `levels/NN/ground.txt`, `horizon_*.txt`, `ground_preview.png` | text grids; the ground in 4 × 4-tile blocks of `gGroundBlocks`, with a preview of the whole course from above |
 | Flyby camera paths (42) | `levels/NN/flyby*.s` | the course flyby's camera, one `flyby_point x, y, z, pitch, yaw, speed` per point |
