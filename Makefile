@@ -59,10 +59,14 @@ clean:
 
 # IPS patches (see patches/README.md)
 .PHONY: patch
-patch: patches/fix_sound_loop.ips patches/debug_menu.ips patches/no_agbprint.ips
+patch: patches/fix_sound_loop.ips patches/debug_menu.ips patches/no_agbprint.ips patches/dkp2003_fixes.ips
 patches/fix_sound_loop.ips: patches/fix_sound_loop.s tools/make_patch.py $(BASEROM)
 	python3 tools/make_patch.py $(BASEROM) $< $@ dkp_fixed.gba
 patches/debug_menu.ips: patches/debug_menu.s tools/make_patch.py $(BASEROM)
 	python3 tools/make_patch.py $(BASEROM) $< $@ dkp_debug.gba
 patches/no_agbprint.ips: patches/no_agbprint.s tools/make_patch.py $(BASEROM)
 	python3 tools/make_patch.py $(BASEROM) $< $@ dkp_no_agbprint.gba
+# both fixes in one patch: the sound loop and flash-cart booting
+patches/dkp2003_fixes.ips: patches/fix_sound_loop.s patches/no_agbprint.s tools/make_patch.py $(BASEROM)
+	mkdir -p build && cat patches/fix_sound_loop.s patches/no_agbprint.s > build/dkp2003_fixes.s
+	python3 tools/make_patch.py $(BASEROM) build/dkp2003_fixes.s $@ dkp2003_fixes.gba

@@ -1,5 +1,10 @@
 # Patches
 
+Want both fixes at once? Apply **`dkp2003_fixes.ips`** to the original ROM:
+it is `fix_sound_loop.ips` and `no_agbprint.ips` in one patch (result SHA1
+`340c69771894bded9e753a7889ca07e0fc5c4c34`, the same as applying the two
+separately). `make patch` rebuilds every patch here.
+
 ## `fix_sound_loop.ips`: endless zinger buzz after a zipper
 
 Apply to the original ROM (SHA1 `0cb385781742c25bf9d4cbeae8e83f7750af48db`).
@@ -93,8 +98,8 @@ same cart.
 
 **Checked** in mGBA: the patched ROM plays through the language screen,
 title, menus and the flyby into a race. The screens match the unpatched ROM
-apart from small timing shifts (the prints took CPU time). Not tested on the
-cart itself here. The build keeps two other debug-only paths that it never
+apart from small timing shifts (the prints took CPU time). Confirmed on an
+EZ-Flash Omega: the patched ROM boots and plays there. The build keeps two other debug-only paths that it never
 takes in normal play: semihosting calls (`svc 0xAB`, newlib's
 `initialise_monitor_handles` and file I/O) and the `0xEFFF` trap after a
 failed assert.
