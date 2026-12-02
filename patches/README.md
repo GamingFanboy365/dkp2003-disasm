@@ -107,3 +107,26 @@ failed assert.
 The game saves to EEPROM (`EEPROM_V122`); set the cart to EEPROM if it
 does not pick it.
 
+## `pause_title.ips`: readable pause-menu title (built locally)
+
+**Not in the repository:** its bytes are recoloured game graphics, so
+`make patch` builds it from your `baserom.gba` with
+`tools/pause_title_patch.py`. Apply it to the original ROM, alone or after
+the other patches (it changes different bytes).
+
+**Symptom:** in a race, the pause menu's "PAUSE OPTIONS" title is drawn in
+grey and white with a thin yellow edge, while CONTINUE / RESTART / QUIT
+are red and yellow.
+
+**Cause:** the pause menu (sprite set 44, `act_pause`) has no palette of
+its own; it is drawn with OBJ palette 0, the race HUD's. The options use
+that palette's reds and yellows, but the title's letters use slots 13-15,
+which hold the light grey, dark grey and white of the course map.
+
+**Fix:** slots 13-15 are only used by the title, so the patch remaps them
+in the sprite's pixels to the HUD palette's oranges (13 -> 4, 14 -> 3,
+15 -> 7) and re-encodes the container in place (it comes out at exactly its
+original size, 0x1280 bytes). The HUD palette is not touched, so the map and
+counters keep their colours. Checked in mGBA: the title is orange with its
+yellow outline, and selecting the options works as before.
+
