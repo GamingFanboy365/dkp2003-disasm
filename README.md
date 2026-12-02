@@ -397,9 +397,11 @@ code.
 ## Patches and play-testing
 
 `patches/` has a bug-fix IPS for the endless zinger buzz you get when a CPU
-racer's purple zinger hits you as you take a zipper, and an IPS that boots
-into the hidden debug menu. `tools/emu/` has the
-headless mGBA harness that reproduces it from power-on and verifies the fix.
+racer's purple zinger hits you as you take a zipper, an IPS that boots
+into the hidden debug menu, and `no_agbprint.ips`, which turns off the
+leftover debug printing so the ROM boots on flash carts (see
+[`patches/README.md`](patches/README.md)). `tools/emu/` has the
+headless mGBA harness that reproduces the zinger bug from power-on and verifies the fix.
 
 ## Status / TODO
 

@@ -59,8 +59,10 @@ clean:
 
 # IPS patches (see patches/README.md)
 .PHONY: patch
-patch: patches/fix_sound_loop.ips patches/debug_menu.ips
+patch: patches/fix_sound_loop.ips patches/debug_menu.ips patches/no_agbprint.ips
 patches/fix_sound_loop.ips: patches/fix_sound_loop.s tools/make_patch.py $(BASEROM)
 	python3 tools/make_patch.py $(BASEROM) $< $@ dkp_fixed.gba
 patches/debug_menu.ips: patches/debug_menu.s tools/make_patch.py $(BASEROM)
 	python3 tools/make_patch.py $(BASEROM) $< $@ dkp_debug.gba
+patches/no_agbprint.ips: patches/no_agbprint.s tools/make_patch.py $(BASEROM)
+	python3 tools/make_patch.py $(BASEROM) $< $@ dkp_no_agbprint.gba

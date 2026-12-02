@@ -64,3 +64,41 @@ menu's **New Frontend** item opens the normal title screen, so the rest of
 the game stays reachable. Only the language screen is skipped at boot.
 
 Tested in mGBA: it boots to the menu, and every item opens its screen.
+
+## `no_agbprint.ips`: boot on flash carts
+
+Apply to the original ROM. Result SHA1:
+`b2c209b07a66cad0039d3b7d9e86c54eb5f5f244`. With `fix_sound_loop.ips` as
+well (either order): `340c69771894bded9e753a7889ca07e0fc5c4c34`. It can
+also be combined with `debug_menu.ips`; the three patches change different
+bytes.
+
+**Symptom:** the ROM runs in emulators but does not boot on real hardware
+from a flash cart (reported on an EZ-Flash Omega).
+
+**Cause:** the build still prints debug messages through Nintendo's
+AGBPrint library, on every screen change and race start. The library keeps
+its buffer in cartridge space at `0x09FE20F8` (protect register
+`0x09FE2FFE`) and, when a message is waiting, `AGBPrintFlush` calls a
+routine at `0x09FE209D` that only exists on the development hardware.
+Emulators handle that area; on a flash cart the writes land in the cart's
+own memory and register range, and the call jumps into whatever bytes are
+there.
+
+**Fix (12 bytes):** `bx lr` at the start of `AGBPrintInit`, `AGBPutc`,
+`AGBPrint`, `AGBPrintf`, `AGBPrintFlush1Block` and `AGBPrintFlush`, so the
+messages are dropped. A circulating "updated" dump of the September 2001
+build has exactly this change to the same six functions, and boots on the
+same cart.
+
+**Checked** in mGBA: the patched ROM plays through the language screen,
+title, menus and the flyby into a race. The screens match the unpatched ROM
+apart from small timing shifts (the prints took CPU time). Not tested on the
+cart itself here. The build keeps two other debug-only paths that it never
+takes in normal play: semihosting calls (`svc 0xAB`, newlib's
+`initialise_monitor_handles` and file I/O) and the `0xEFFF` trap after a
+failed assert.
+
+The game saves to EEPROM (`EEPROM_V122`); set the cart to EEPROM if it
+does not pick it.
+
