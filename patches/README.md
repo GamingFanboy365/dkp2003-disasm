@@ -24,6 +24,7 @@ the others, so they can be applied alone or together, in any order
 | `overhead_camera.ips` | yes | the race camera looks down from above, as in the 2001 build |
 | `barrel_roll.ips` | yes | the barrel roll is a steady sideways dodge, as in the 2001 build |
 | `wide_courses.ips` | built locally | the courses' invisible walls moved outward (holds game data) |
+| `auto_return.ips` | yes | a plane that hits the edge of the course is flown back onto it, as in the 2001 build |
 | **`dkp2003_2001style.ips`** | built locally | **the 2001-style races hack** (below; separate from the restores) |
 
 ## The conservative restore
@@ -174,7 +175,7 @@ screen and the credits picture. A whole cup was not played in the test.
 `fix_sound_loop` + `no_agbprint` + the pieces below, for the original ROM.
 None of them uses anything from the 2001 build except measurements
 ([`docs/style_2001.md`](../docs/style_2001.md) compares the two builds).
-Result SHA1: `6b5a41b6a2703aa958831ae9b52b86685c9dd4a1`.
+Result SHA1: `5b9988cf2098348997a9f5b3a2e7a1eb7a28b19c`.
 
 It changes different bytes from both restores, so it can be merged with
 one: `python3 tools/merge_ips.py out.ips patches/dkp2003_restore_fuller.ips
@@ -197,6 +198,16 @@ horizon is near the top and the plane is in the middle
   it stays in view, and a climb still shows as the ground falls away. At a
   usual altitude the camera is about 2700 above the plane, as in 2001.
 
+* the background art: looking down, the horizon is about 20 lines from
+  the top of the screen, and the art above it (up to three layers, each 80
+  lines tall with its bottom on the horizon) showed only its bottom edge:
+  tree tops and hills, no sky. Every layer's art now starts 40 lines lower
+  (`ovl_a_horizon_lines` and the two other layers' code in `ovl_a_render`,
+  in the overlay's ROM copy), and its bottom goes under the ground, so the
+  strip shows sky above the scenery. The ground and the horizon line do not
+  move. The extra instruction fits because max(x, 0) is now one `bic`
+  instead of a compare and two moves.
+
 The distance behind the plane is unchanged (9000, the same as 2001's).
 The values are this project's tuning.
 
@@ -204,7 +215,9 @@ Checked in mGBA, all on Steamy Swoop unless named: a Time Trial from the
 menus; from the debug menu, the flyby, the race-start swing, diving and
 climbing, L and R, the pause menu, Boss Bother and Boss Brawl, and a race
 finish (the last lap set in memory). Other courses were only seen while
-tuning, with an earlier version of the values. Unchanged from the original: the
+tuning, with an earlier version of the values. The background art was
+checked at the start of a race on all 16 courses, and climbing and diving
+on two of them. Unchanged from the original: the
 close view of the plane at GO and the plane drifting to the screen's edge
 in hard turns in the boss races. Not tested on hardware.
 
@@ -262,6 +275,33 @@ units on two courses); with the whole 2001-style hack, 34 to 49. The
 computer racers completed at least as many laps as in the stock game on
 every course, both ways. Details in
 [`docs/style_2001.md`](../docs/style_2001.md#course-width).
+
+### `auto_return.ips`: a plane at the edge of the course is flown back
+
+In the 2001 build, a plane that flies into the edge of the course is turned
+back towards the course by the game. In this build the invisible walls
+turn a plane gently, along the wall and a little way in, and harder the
+deeper it is, so a player who holds the stick outwards slides along the
+wall. With this patch, a plane past a wall is turned towards the computer
+racers' path (the node after the nearest path node) by at least a quarter
+of the difference each frame, more than the stick can turn it the other
+way; once it is back inside the wall, the player steers again. It uses
+the wall's own heading, at the same strength, when the path's node is not
+on the inside of the wall or is more than a quarter turn from the wall's
+heading, and in boss races and battles, which have no path. The routine
+is added past the end of the ROM (at `0x08BE0000`, clear of the fuller
+restore's code); the two push blocks of `player_track_edges` call it
+through their `ram_atan2` pointers.
+
+Checked in mGBA with a pilot that always steers away from the path, on all
+16 courses both ways for 1200 frames: planes got at most 3 to 34 units
+past a wall (24 to 58 without the patch) and spent a third to a quarter
+as long outside. In the random-flight test (three seeds) the furthest a
+plane got past a wall was 43 to 54 units per seed, against 34 to 49
+without the patch: the 54 is a barrel roll into the corner of an island,
+which went 48 units in without the patch from the same moment, still
+short of the 64 at which an island lets go. Details in
+[`docs/style_2001.md`](../docs/style_2001.md#the-edge-of-the-course).
 
 ## `fix_sound_loop.ips`: endless zinger buzz after a zipper
 

@@ -93,3 +93,64 @@ stub_boss:				@ out: r0 = gCamHeight + 3/4 of the plane's y
 	movs r1, #(HEIGHT >> 4)
 	.org 0xF3E2
 	lsls r3, r1, #4
+
+@ The background art. A race shows up to three layers of art above the
+@ horizon (the sky, hills and scenery; gGameSetup's level picks one, two or
+@ three). ovl_a_render (IWRAM; its ROM copy is at 0x0803C5C4) sets them up
+@ line by line: each layer's art is 80 lines tall, its top at a line set
+@ by the horizon's height (the frame's [fp-0x5c], [fp-0x54] and [fp-0x58])
+@ and its bottom at the horizon, where the ground starts ([fp-0x68]). Above
+@ the art the first layer repeats its top line (the sky colour).
+@ Looking down from the 2001 position, the horizon is about 20 lines from
+@ the top, so only the bottom of the art showed: tree tops and hills, no
+@ sky. Here every layer's art starts SHIFT lines lower, and its bottom 40
+@ lines go under the ground instead: the strip shows sky above the scenery.
+@ The ground and the horizon line do not move. Each layer's code has room
+@ for one more instruction because max(x, 0) is now done with
+@ bic x, x, x, asr #31 instead of a compare and two conditional moves.
+	.set SHIFT, 40			@ lines
+	.arm
+@ ovl_a_horizon_lines (0x0300452C): r0 = the first layer's top, r2 = the horizon.
+	.org 0x3CB28
+	sub r0, r0, #SHIFT
+	rsb r4, r0, #0			@ the lines above the art (at most 160)
+	cmp r4, #0xa0
+	movge r4, #0xa0
+	mov r6, r1
+	bic r1, r0, r0, asr #31		@ the art's lines: 80 - max(top, 0)
+	rsb r1, r1, #0x50
+	subs r5, r0, r2			@ ... and none below the horizon
+	addmi r1, r1, r5
+	add r8, r4, r1
+	movmi r5, #0
+	add r2, r8, r5
+	cmp r2, #0xa0
+	mov lr, #0
+	rsbgt r1, r4, #0xa0
+	movgt r5, #0
+	bic r8, r0, r0, asr #31		@ the first line of art shown: max(top, 0)
+	mov r0, r0
+	mov r0, r0
+@ ovl_a_render, the second layer (0x03004994) and the third (0x03004A2C).
+	.org 0x3CF90
+	ldr r2, [fp, #-0x54]
+	sub r2, r2, #SHIFT
+	cmp r2, #0x50
+	movge r2, #0x50
+	rsb r1, r2, #0
+	ldr r3, [fp, #-0x68]
+	cmp r1, #0xa0
+	movge r1, #0xa0
+	bic lr, r2, r2, asr #31
+	rsb lr, lr, #0x50
+	.org 0x3D028
+	ldr r2, [fp, #-0x58]
+	sub r2, r2, #SHIFT
+	cmp r2, #0x50
+	movge r2, #0x50
+	rsb r1, r2, #0
+	ldr r3, [fp, #-0x68]
+	cmp r1, #0xa0
+	movge r1, #0xa0
+	bic lr, r2, r2, asr #31
+	rsb lr, lr, #0x50

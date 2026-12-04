@@ -114,6 +114,17 @@ levels' horizon cells start around 0x79C, past the table, and `horizon_c`
 holds values up to 42132 (level 17's is 32 × 32), so it is probably not a
 horizon of the same kind.
 
+On screen, `ovl_a_render` places up to three layers of horizon art line by
+line (`[0x020042A4+0x24]`, 0 to 2, picks the arrangement): the first
+through `ovl_a_horizon_lines` (an affine layer: per-line reference points
+in the buffer at `0x02000820`), the other two through per-line vertical
+offsets. Each layer's art is 80 lines tall with its top at a line worked
+out from the horizon's height (plus, in some arrangements, a term from a
+camera angle), and its bottom on
+the horizon, where the ground starts; above the art the first layer
+repeats its top line. `overhead_camera.ips` moves the art down
+([`patches/README.md`](../patches/README.md#overhead_cameraips-the-camera-looks-down-on-the-plane)).
+
 ## Hit polygons (`hits`)
 
 The ground is divided into polygons; `hits_floor_type` finds the one under a
