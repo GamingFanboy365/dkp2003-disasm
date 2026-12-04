@@ -33,6 +33,8 @@ Each character's handling comes from a 0x84-byte record. Dixie Kong's is record 
 
 Two 33-entry curves set how quickly the plane speeds up and slows down at each speed, from standing still (entry 0) to top speed (entry 32): with the accelerate button held, Dixie Kong gains 163 per frame from a standstill and up to 655 at best; released, the plane slows by 131 to 655 per frame.
 
+On the character select screen Dixie Kong is animated: a single idle animation repeats, with a pause of about a second between plays.
+
 The select screen's ratings are a guide rather than a readout: they do not follow the record values exactly. For example, the game rates K. Rool's speed higher than Cranky's, but Cranky's actual top speed is far higher.
 
 == See also ==

@@ -33,6 +33,8 @@ Each character's handling comes from a 0x84-byte record. Klap Trap's is record 0
 
 Two 33-entry curves set how quickly the plane speeds up and slows down at each speed, from standing still (entry 0) to top speed (entry 32): with the accelerate button held, Klap Trap gains 163 per frame from a standstill and up to 655 at best; released, the plane slows by 131 to 655 per frame.
 
+On the character select screen Klap Trap is animated: one of three idle animations plays at a time, picked at random, with a pause of about a second in between.
+
 The select screen's ratings are a guide rather than a readout: they do not follow the record values exactly. For example, the game rates K. Rool's speed higher than Cranky's, but Cranky's actual top speed is far higher.
 
 == See also ==

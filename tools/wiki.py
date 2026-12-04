@@ -109,6 +109,12 @@ CHAR_TEXT = {
     'K. Rool': "The leader of the Kremlings and the heaviest racer. The select screen rates K. Rool highest for speed and weight and lowest for acceleration. In flight he turns the slowest of anyone and climbs slowly, but no one dives faster.",
     'Cranky Kong': "Cranky is the only member of [[Team Cranky]], the expert team. He is the opponent in [[Cranky Challenge]], and he comments on the player's progress between races. As a racer he is by far the fastest plane in the game and turns the sharpest, while staying light.",
 }
+# idle animations on the character select screen: the count at +0x14 of the front-end character records
+IDLE = []
+for k in range(9):
+    n = struct.unpack_from('<I', rom, 0x511B4 + 0x38 * k + 0x14)[0]
+    IDLE.append('a single idle animation repeats, with a pause of about a second between plays' if n == 1 else
+                'one of %s idle animations plays at a time, picked at random, with a pause of about a second in between' % ['', '', 'two', 'three', 'four'][n])
 for k, name in enumerate(PRETTY):
     r = rec(k)
     s = STARS[name]
@@ -150,6 +156,8 @@ On the character select screen, %s is rated:
 
 Two 33-entry curves set how quickly the plane speeds up and slows down at each speed, from standing still (entry 0) to top speed (entry 32): with the accelerate button held, %s gains %d per frame from a standstill and up to %d at best; released, the plane slows by %d to %d per frame.
 
+On the character select screen %s is animated: %s.
+
 The select screen's ratings are a guide rather than a readout: they do not follow the record values exactly. For example, the game rates K. Rool's speed higher than Cranky's, but Cranky's actual top speed is far higher.
 
 == See also ==
@@ -157,7 +165,8 @@ The select screen's ratings are a guide rather than a readout: they do not follo
 * [[Characters in Diddy Kong Pilot (2003)]]
 """ % (name, G, team, CHAR_TEXT[name], name, stars(s[0]), stars(s[1]), stars(s[2]), tech_note(), name, k, r['id'],
        recs[k] + 0x08000000, name, r['top_speed'], ['fastest', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'][rank_speed - 1],
-       r['turn_speed'], r['turn_response'], r['climb_max'], r['dive_max'], r['f24'], name, acc[0], max(acc), -drag[0], -min(drag), team)
+       r['turn_speed'], r['turn_response'], r['climb_max'], r['dive_max'], r['f24'], name, acc[0], max(acc), -drag[0], -min(drag),
+       name, IDLE[k], team)
     page(name, text, ['%s characters' % GAME])
 
 rows = '\n'.join('|-\n| [[%s]] || [[%s]] || %s || %s || %s || %d' % (n, TEAM[n], stars(STARS[n][0]), stars(STARS[n][1]),
@@ -357,7 +366,7 @@ for b in BOSS:
 After a good result in a cup, the player can take on the cup's boss in a one-on-one race on a dedicated course. The boss attacks with weapons of its own. Beating all four bosses completes the game for the chosen team.
 
 == Technical details ==
-%sThe course exists three times, as levels %s. All boss levels share one set of checkpoints, track edges and camera paths, and each has its own 188-node path for the boss and the player. The ROM also holds eleven unused copies of the shared set. Boss weapons come from their own tables (<code>weaponbossInit</code>).
+%sThe course exists three times, as levels %s. All boss levels share one set of checkpoints, track edges and camera paths, and each has its own 188-node path for the boss and the player. The ROM also holds eleven unused copies of the shared set. Items come from boss tables of their own (<code>weaponbossInit</code>), one per pair of bosses and all four the same: whoever leads gets a [[Zinger]], three Zingers, [[Rambi]] or the [[Wrench Barrel]], and whoever is behind gets a [[Pink Buzz]], three of them, a [[TNT Barrel]], Rambi or the Wrench Barrel. Rambi and the Wrench Barrel only work for the player. The boss also fires a shot of its own, faster on the first difficulty setting than on the third.
 """ % (b, G, tech_note(), ', '.join(str(x) for x in lvls)), ['%s courses' % GAME])
 for c in range(32, 36):
     name, lv, _ = courses[c]
@@ -376,14 +385,14 @@ An enclosed arena for multiplayer battles, with item barrels scattered around it
 MODES = {
     'Cups (Diddy Kong Pilot)': ("The main single-player mode. The player picks a team and a character, then races a cup of four courses against computer opponents. A strong overall result unlocks the cup's boss race, and Cranky has something to say about every outcome.",
                                 "Flow (front end states): character select, cup select, race, scoreboard, FINISHED banner and, when a cup is won, the trophy screen and the credits picture."),
-    'Time Trial': ("A solo race against the clock on any course. The best times are saved, and the player can enter initials for a record. In this prototype no clock is shown during the race: the lap and race times only appear on the time sheet afterwards.",
-                   "Character select, track select, race, time sheet and name entry. The race monitor object counts frames from GO and stores the count at the end of each lap; the time sheet prints the first mark as Lap 1, the differences as Laps 2 and 3, and the third mark as the Race time. The race HUD has no object that shows the count, and no sprite set with all ten digits. The game also records the player's inputs during a time trial, one byte per frame for up to three minutes, to replay the best run as a ghost."),
+    'Time Trial': ("A solo race against the clock on any course. The best times are saved, and the player can enter initials for a record. In this prototype no clock is shown during the race: the lap and race times only appear on the time sheet afterwards. Initials are three characters from A to Z and 0 to 5; A enters one and, after the third, confirms, and B deletes one.",
+                   "Character select, track select, race, time sheet and name entry. The race monitor object counts frames from GO and stores the count at the end of each lap; the time sheet prints the first mark as Lap 1, the differences as Laps 2 and 3, and the third mark as the Race time. The race HUD has no object that shows the count, and no sprite set with all ten digits. The game also records the player's inputs during a time trial, one byte per frame for up to three minutes, to replay the best run as a ghost. The initials screen offers 32 symbols because the three initials are stored in 5 bits each."),
     'Cranky Challenge': ("A one-on-one race against Cranky Kong. Cranky hides six coins on the course, and the player must both collect all of them and beat him to the finish line.",
-                         "Cranky Challenge has its own item table (see [[Barrel]]); every race course places six ''silvercoin'' objects."),
+                         "Cranky Challenge has its own item table (see [[Barrel]]) with odds for two positions: the racer in front gets a [[Blue Buzz]] from 10 in 100 barrels, the one behind from 35. Every race course places six ''silvercoin'' objects."),
     'VS. Mode': ("A multiplayer race for two to four players, using a link cable.",
-                 "Separate item tables are used for two, three and four players."),
+                 "Separate item tables are used for two, three and four players; in this build all three hold the same odds as the cups (see [[Barrel]])."),
     'Battle': ("A multiplayer mode in which players fight in one of four arenas: [[Jungle Jig]], [[Sunset Scrap]], [[Ice Escapade]] and [[Beach Brawl]].",
-               "Battle arenas are levels 21 to 24. Separate item tables are used for two, three and four players."),
+               "Battle arenas are levels 21 to 24. Separate item tables are used for two, three and four players. None of them gives a [[Blue Buzz]], and with two players there is no [[Wrench Barrel]] either."),
 }
 for m, (play, tech) in MODES.items():
     page(m, """'''%s''' is a game mode in %s.
@@ -430,6 +439,61 @@ Up and Down move through the list (Select also moves down and wraps around), A o
 The game does contain what real versions of these entries would need: functions for a master volume and a music/effects balance (three of the four are never called), a complete [[Time Trial]] ghost recorder, and item tables for the multiplayer modes.
 """ % (G, tech_note()))
 
+page('Debug menu (Diddy Kong Pilot)', """%s still contains a '''debug menu''' from its development. Nothing in the finished flow of the game opens it, so it cannot be reached by playing; it has to be started with a patch or from an emulator's memory editor.
+
+The menu is drawn as plain text over a picture that appears nowhere else in the game: a beach with the winged ''Diddy Kong Pilot'' logo. Up and Down move a square cursor through nine lines:
+
+{| class="wikitable"
+! Line !! What it does
+|-
+| Level || Chooses one of 20 entries with A and B, and starts a race with Start. The list uses older course names (for example "Jungle Rush"), and its last four entries are placeholders called "Newtest". It sets only the level and not the course, so the race uses the chosen scenery with another course's colours and name card.
+|-
+| Player || Changes the player's character among all nine.
+|-
+| Cups scoreboard || Opens the "FINAL TIMES" table shown after a cup.
+|-
+| Flyby || Plays the camera flight over the current course.
+|-
+| Edit Flyby || Starts the course in an editor mode for those camera flights.
+|-
+| New Frontend || Opens the normal title screen. The name suggests the debug menu was the game's earlier front end.
+|-
+| Cup Win || Opens an unused cup podium scene (see [[Unused content in Diddy Kong Pilot (2003)]]).
+|-
+| Volume || Sets the volume from -4 to 4 with Left and Right and plays a test sound.
+|-
+| Play Mode || Switches between Normal and Reverse.
+|}
+
+== Technical details ==
+%sThe menu is <code>debug_menu_init</code> at <code>0x0800271C</code> with its per-frame function <code>debug_menu_process</code>; no code or data in the ROM refers to either. Writing the address <code>0x0800271D</code> to the variable that holds the current screen's function (<code>0x03005670</code>) starts it. It loads its own palette, an 8-bit background and a 32 by 20 tile map, and prints with a debug font from Nintendo's development kit. The game's start-up code has a related leftover of its own: after the logo movie it checks the L button, and holding L forces the language screen even when a language is already saved.
+""" % (G, tech_note()))
+
+page('Unused content in Diddy Kong Pilot (2003)', """%s is a prototype, and its ROM holds a good deal that the game never shows.
+
+== Screens ==
+* A '''[[Debug menu (Diddy Kong Pilot)|debug menu]]''' with its own beach title picture.
+* A '''cup podium''': the top three racers fly in one after another and land on a podium under a "CONGRATULATIONS" banner while two small sprites drift down. Only the debug menu opens it. When a cup is won, the game instead shows a plane towing a "FINISHED" banner and then a trophy screen. The podium is unfinished: its banner is garbled, and each racer leaves its step again a few seconds after landing, so the podium ends up empty.
+* An earlier '''logo intro''' with still pictures of the Nintendo and Rare logos; the game plays two short movies instead.
+* A second copy of the team select screen's code.
+
+== Courses and objects ==
+* '''Level 25''': a level with a palette, tile sets and an object list but no track, so it cannot be raced.
+* Actors with no place in the game: a plane, Diddy, a Kong and a pilot for an '''intro sequence''', a banana, and an empty "null" actor.
+* Three sprite animations that no sprite uses.
+* Eleven spare copies of the data shared by the boss courses.
+
+== Text ==
+* A second, joking version of the '''credits''', which opens with "Some Senior People" in place of "Executive Producers".
+* Old course names in the debug menu's level list.
+
+== Options ==
+Most entries of the [[Options (Diddy Kong Pilot)|options menu]] are placeholders, although the game has working parts for them: volume and balance functions, a [[Time Trial]] ghost recorder, and separate item tables for the multiplayer modes.
+
+== Technical details ==
+%sA reference search over the whole ROM from its entry point (calls, branches, literal pools and pointers in data) finds 85 functions that nothing calls, about 11 KB, many of them from the C library, and about 109 KB of data that nothing refers to. The podium is <code>fe_cups_win_init</code>; its animation is a block of 25 tables of 430 frames (position, angle and scale for five sprites) at <code>0x08654D20</code>. Each racer's tables hold its own motion only for part of that time and repeat a neighbouring table for the rest, and the scene's frame counter runs to 499, past the end of the tables, which is why the racers leave the podium. The game also still prints debug messages through Nintendo's AGBPrint library on every screen change; emulators absorb them, but they keep the ROM from starting on flash cartridges.
+""" % (G, tech_note()))
+
 # ----------------------------------------------------------- the game --
 page(GAME, """'''''Diddy Kong Pilot''''' (2003 build) is an unreleased prototype of a flying racing game by Rare for the Game Boy Advance. Players fly planes around three-lap courses, collect items from barrels and attack each other. Rare later reworked the game into ''Banjo-Pilot'' (2005).
 
@@ -437,6 +501,7 @@ page(GAME, """'''''Diddy Kong Pilot''''' (2003 build) is an unreleased prototype
 * [[Characters in Diddy Kong Pilot (2003)|Nine characters]] in three teams: [[Team Kong]], [[Team Krem]] and [[Team Cranky]].
 * Modes: [[Cups (Diddy Kong Pilot)|Cups]], [[Time Trial]], [[Cranky Challenge]], [[VS. Mode]] and [[Battle]].
 * An [[Options (Diddy Kong Pilot)|options menu]], most of whose entries are placeholders in this build.
+* A hidden [[Debug menu (Diddy Kong Pilot)|debug menu]] and other [[Unused content in Diddy Kong Pilot (2003)|unused content]].
 * [[Items in Diddy Kong Pilot (2003)|Items]]: [[Zinger]], [[Pink Buzz]], [[Blue Buzz]], [[TNT Barrel]], [[Rambi]], [[Wrench Barrel]].
 
 == Courses ==
@@ -447,13 +512,16 @@ Sixteen race courses, each also flown in reverse under another name, four boss c
 |}
 
 == Technical details ==
-%sThe ROM is 12,277,472 bytes. A matching disassembly exists: it rebuilds the ROM byte for byte and identifies nearly all of its contents (code, graphics, audio, two intro movies and every level's data).
+%sThe ROM is 12,277,472 bytes. A matching disassembly exists: it rebuilds the ROM byte for byte and identifies nearly all of its contents (code, graphics, audio, two intro movies and every level's data). The game saves to a 512-byte EEPROM: the language, the progress through the cups, best times and one set of initials, with a checksum. Because the build still sends debug messages to a development cartridge, it runs in emulators but does not start from a flash cartridge without a patch.
 """ % ('\n'.join('|-\n| [[%s]] || %s' % (cn, ', '.join('[[%s]]' % courses[c][0] for c in cl)) for cn, cl, _ in cups), tech_note()))
 
 page('Diddy Kong Pilot (2003) glitches', """%s, being a prototype, has a few bugs.
 
 == Endless buzzing ==
 If a racer gets a zipper boost (from a [[Zipper]] or a [[TNT Barrel]]) while a [[Pink Buzz]] is attached to them, the buzz is destroyed but its "attached" sound starts again and never stops, so the buzzing plays for the rest of the race.
+
+== Washed-out pause title ==
+When a race is paused, the "PAUSE OPTIONS" heading is drawn in grey and white with a thin yellow edge, while the three choices below it are red and yellow.
 
 == Missing letters in the language menu ==
 In the language menu (Options, then Language), "Français" is shown as "Fran ais" and "Español" as "Espa ol": the letters ç and ñ are left blank.
@@ -462,6 +530,8 @@ In the language menu (Options, then Language), "Français" is shown as "Fran ais
 %sThe Pink Buzz code (object class 22) destroys itself when its victim's zipper flag (<code>0x01000000</code>, also set by the TNT Barrel's boost) is set, but then falls through to the code that restarts the buzz sound when no sound is playing. Returning after the destroy call fixes it.
 
 The menu text uses the game's own character codes, and each font has a glyph table giving the sprite frame and width of every code. The text does encode ç and ñ (codes <code>0x4B</code> and <code>0x4C</code>), but in the fonts' glyph tables both codes have frame <code>0xFF</code>, which the drawing routine (<code>fe_text_draw</code>) skips while still advancing by the letter's width; the fonts have no ç or ñ glyph at all.
+
+The pause menu has no palette of its own. It is drawn with the palette of the race display (the lap counter and position number), whose last three colours are the white and greys of the course map; the heading's letters use exactly those three.
 """ % (G, tech_note()))
 
 for t, body in pages.items():
