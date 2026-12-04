@@ -74,6 +74,10 @@ with no input. B, for example, runs `weapon_launch` and the pellet object.
 changes in a real race (object, player data, input block), with the given
 buttons held.
 
+`reset` power-cycles the game. Set `DKP_SAV=<file>` to attach a battery save
+file (created if missing), so saves survive a `reset` or a new run: the game
+keeps a 512-byte EEPROM save and writes it when a screen finishes.
+
 `rlog <lo> <hi>` wraps the CPU's load functions and records every read of
 `[lo, hi)`: the reading instruction, the address and the size; `rlog off
 <file>` writes the unique triples with counts. It shows which code reads a

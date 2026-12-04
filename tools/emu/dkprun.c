@@ -149,6 +149,8 @@ int main(int argc, char** argv) {
 	core->setVideoBuffer(core, vbuf, w);
 	core->setAudioBufferSize(core, 2048);
 	if (!mCoreLoadFile(core, argv[1])) { fprintf(stderr, "load failed\n"); return 1; }
+	// DKP_SAV=<file>: attach a battery save file (created if missing), as on a cartridge
+	if (getenv("DKP_SAV") && !mCoreLoadSaveFile(core, getenv("DKP_SAV"), false)) { fprintf(stderr, "save file failed\n"); return 1; }
 	core->reset(core);
 	char line[512];
 	while (fgets(line, sizeof(line), stdin)) {
@@ -156,7 +158,9 @@ int main(int argc, char** argv) {
 		char cmd[64] = {0}, a1[256] = {0}, a2[256] = {0}, a3[256] = {0};
 		int n = sscanf(line, "%63s %255s %255s %255s", cmd, a1, a2, a3);
 		if (n <= 0) continue;
-		if (!strcmp(cmd, "run")) {
+		if (!strcmp(cmd, "reset")) {
+			core->reset(core);              // power cycle; the save data stays
+		} else if (!strcmp(cmd, "run")) {
 			int f = atoi(a1); uint32_t k = n > 2 ? parse_keys(a2) : 0;
 			for (int i = 0; i < f; ++i) frame(k);
 		} else if (!strcmp(cmd, "tap")) {
