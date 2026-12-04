@@ -112,3 +112,6 @@
 0x0202D6B4 gOptionsItemSprites      # fe_options: the sprite of each item's text
 0x0202DC48 gSaveImage               # the 512-byte save as packed for the EEPROM (save_pack; bytes 0x20..0xFD are unused)
 0x0202DA48 gSaveRead                # the 512 bytes as last read from or written to the EEPROM
+0x0200436C gCamera                  # the race camera object (class 3); init_camera, camera_chase, camera_follow_vblank
+0x02023F6C gCamPitch                # chase camera: the pitch it eases towards (init_camera: 844), plus the racer's +0xD0, limited to +-2000
+0x02023F70 gCamHeight               # chase camera: its y (init_camera: 3328), plus the racer's +0xC8 and +0xD4

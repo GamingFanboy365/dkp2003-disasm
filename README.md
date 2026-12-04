@@ -406,7 +406,9 @@ restore** only fixes and reconnects what the ROM already contains. The
 **fuller restore** adds new work on top: a working options menu, a
 running clock in Time Trial, the cup podium after a cup win and a debug
 menu whose Level item works (`restore/`, C code compiled and appended to
-the ROM). `tools/emu/` has
+the ROM). A separate hack, **2001-style races**
+(`dkp2003_2001style.ips`), changes the races to look more like the 2001
+build's; so far its camera looks down on the plane from above. `tools/emu/` has
 the headless mGBA harness that reproduces the zinger bug from power-on and
 verifies the fixes.
 

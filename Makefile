@@ -61,7 +61,8 @@ clean:
 .PHONY: patch
 patch: patches/fix_sound_loop.ips patches/debug_menu.ips patches/no_agbprint.ips patches/dkp2003_fixes.ips patches/pause_menu.ips \
        patches/debug_menu_select.ips patches/no_version_number.ips patches/podium_tiles.ips patches/restore_code.ips \
-       patches/dkp2003_restore_conservative.ips patches/dkp2003_restore_fuller.ips
+       patches/dkp2003_restore_conservative.ips patches/dkp2003_restore_fuller.ips \
+       patches/overhead_camera.ips patches/dkp2003_2001style.ips
 patches/fix_sound_loop.ips: patches/fix_sound_loop.s tools/make_patch.py $(BASEROM)
 	python3 tools/make_patch.py $(BASEROM) $< $@ dkp_fixed.gba
 patches/debug_menu.ips: patches/debug_menu.s tools/make_patch.py $(BASEROM)
@@ -108,4 +109,13 @@ RESTORE_FULLER := patches/fix_sound_loop.ips patches/no_agbprint.ips patches/pau
                   patches/podium_tiles.ips patches/podium_motion.ips
 patches/dkp2003_restore_fuller.ips: $(RESTORE_FULLER) tools/merge_ips.py $(BASEROM)
 	python3 tools/merge_ips.py $@ $(RESTORE_FULLER) --rom $(BASEROM) dkp2003_restore_fuller.gba
+
+# The 2001-style races: a separate hack, not part of the restores. Only this
+# project's code and values, so it is committed. It changes different bytes
+# from the restores, so it can also be merged with one of them.
+patches/overhead_camera.ips: patches/overhead_camera.s tools/make_patch.py $(BASEROM)
+	python3 tools/make_patch.py $(BASEROM) $< $@
+STYLE2001 := patches/fix_sound_loop.ips patches/no_agbprint.ips patches/overhead_camera.ips
+patches/dkp2003_2001style.ips: $(STYLE2001) tools/merge_ips.py $(BASEROM)
+	python3 tools/merge_ips.py $@ $(STYLE2001) --rom $(BASEROM) dkp2003_2001style.gba
 

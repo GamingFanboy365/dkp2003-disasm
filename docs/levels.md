@@ -185,6 +185,32 @@ s16 0          padding
 Checked in mGBA: with every point of Steamy Swoop's path raised by 150, the
 flyby before the race looks down on the course from higher up.
 
+## Chase camera
+
+During a race the camera object (`gCamera`, `0x0200436C`, class 3) follows
+the local player with `camera_chase`, every frame from `act_camera`:
+
+* it stays 9000 behind the racer along its heading (`0x2328` in the literal
+  pool, plus 9000 × racer `+0xCC` / 65536, which was 0 in every test), with
+  a sideways lag that eases towards a quarter of the turn rate (`+0xB0`);
+* its y is `gCamHeight` (`0x02023F70`) plus racer `+0xC8` and `+0xD4` (both
+  0 in every test). It does not follow the plane's altitude: climbing (DOWN)
+  lifts the plane up the screen, diving (UP) lowers it;
+* its pitch eases (1/16 per frame) towards `gCamPitch` (`0x02023F6C`) plus
+  racer `+0xD0`, limited to ±2000 (`movs r6, #0xFA; lsls r3, r6, #3`).
+
+`init_camera` sets `gCamPitch` to 844 (about 4.6° down) and `gCamHeight`
+to 3328. Measured in mGBA on Steamy Swoop: 9000 behind and 1280 above the
+plane. The boss races use the first branch of `camera_chase` (the player's
+`player_boss` plane, class `0x32`, or the boss, `0x35`): the same distance
+and pitch, and `gCamHeight` alone for y.
+
+For comparison, the 2001 build's chase camera (`set_camera_from_player`)
+was measured in the same units at about 9000 behind and 2700 above the
+plane, pitched about 2550 (14°) down. The 2001-style hack
+([`patches/overhead_camera.s`](../patches/overhead_camera.s)) moves the
+2003 camera there.
+
 ## Race-start camera swing (`camera/race_start`)
 
 When the flyby ends (or START skips it), `camera_race_start` puts the camera

@@ -21,6 +21,8 @@ the others, so they can be applied alone or together, in any order
 | `accent_glyphs.ips` | built locally | the letters ç and ñ for the menu fonts (holds game graphics; needs `restore_code.ips`) |
 | **`dkp2003_restore_conservative.ips`** | built locally | **the conservative restore** (below) |
 | **`dkp2003_restore_fuller.ips`** | built locally | **the fuller restore** (below) |
+| `overhead_camera.ips` | yes | the race camera looks down from above, as in the 2001 build |
+| **`dkp2003_2001style.ips`** | yes | **the 2001-style races hack** (below; separate from the restores) |
 
 ## The conservative restore
 
@@ -162,6 +164,46 @@ being shown, and the fuller restore deals with each:
 Checked in mGBA: the scene from the debug menu, and the flow from the end of
 the FINISHED banner (set up in memory) through the podium to the trophy
 screen and the credits picture. A whole cup was not played in the test.
+
+## The 2001-style races hack
+
+`dkp2003_2001style.ips` is a separate hack, not a restore: it makes the
+2003 races look and play more like the 2001 build's. It is
+`fix_sound_loop` + `no_agbprint` + the pieces below, for the original ROM.
+None of them uses anything from the 2001 build except measurements.
+Result SHA1: `d6f1e1cf5523e0356717a932339c28172c39431d`.
+
+It changes different bytes from both restores, so it can be merged with
+one: `python3 tools/merge_ips.py out.ips patches/dkp2003_restore_fuller.ips
+patches/overhead_camera.ips --rom baserom.gba out.gba`.
+
+### `overhead_camera.ips`: the camera looks down on the plane
+
+The 2003 chase camera sits low behind the plane and looks almost level, so
+the screen is mostly horizon and the plane is near the bottom. The 2001
+build's camera is higher and looks down: the ground fills the screen, the
+horizon is near the top and the plane is in the middle
+([`docs/levels.md`](../docs/levels.md#chase-camera) has both measured).
+
+* `init_camera`: pitch 2560 instead of 844 (about 14° down instead of
+  4.6°), height 3104 instead of 3328 (see the next point);
+* `camera_chase`: the pitch limit goes from ±2000 to ±4000, and the
+  camera's height now follows three quarters of the plane's altitude
+  (two stubs in `race_shutdown`, which nothing calls). Looking down from a
+  fixed height, a plane that climbs would leave the top of the screen; now
+  it stays in view, and a climb still shows as the ground falls away. At a
+  usual altitude the camera is about 2700 above the plane, as in 2001.
+
+The distance behind the plane is unchanged (9000, the same as 2001's).
+The values are this project's tuning.
+
+Checked in mGBA, all on Steamy Swoop unless named: a Time Trial from the
+menus; from the debug menu, the flyby, the race-start swing, diving and
+climbing, L and R, the pause menu, Boss Bother and Boss Brawl, and a race
+finish (the last lap set in memory). Other courses were only seen while
+tuning, with an earlier version of the values. Unchanged from the original: the
+close view of the plane at GO and the plane drifting to the screen's edge
+in hard turns in the boss races. Not tested on hardware.
 
 ## `fix_sound_loop.ips`: endless zinger buzz after a zipper
 
