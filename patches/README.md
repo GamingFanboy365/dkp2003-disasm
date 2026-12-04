@@ -53,8 +53,8 @@ pieces are `accent_glyphs.ips`, `podium_tiles.ips` and `podium_motion.ips`.
 Result SHA1: `951a64434881dd59baddabe7313ba21cf23e7513`; the ROM grows by about 60 KB (the new
 code, then two font copies and the podium's tables at fixed offsets).
 
-Still open for it: 6-9 on the initials screen and the debug menu's Level
-item.
+Still open for it: the debug menu's Level item. The initials screen keeps
+its 32 symbols (A to Z and 0 to 5): the save stores each initial in 5 bits.
 
 ### A working options menu
 
