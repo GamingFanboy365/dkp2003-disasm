@@ -26,3 +26,6 @@ assets/
 /patches/podium_motion.ips
 /patches/dkp2003_all_fixes.ips
 /patches/dkp2003_restore_*.ips
+# patches that hold level data: built from baserom.gba by make patch
+/patches/wide_courses.ips
+/patches/dkp2003_2001style.ips

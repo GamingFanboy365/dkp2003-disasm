@@ -22,7 +22,9 @@ the others, so they can be applied alone or together, in any order
 | **`dkp2003_restore_conservative.ips`** | built locally | **the conservative restore** (below) |
 | **`dkp2003_restore_fuller.ips`** | built locally | **the fuller restore** (below) |
 | `overhead_camera.ips` | yes | the race camera looks down from above, as in the 2001 build |
-| **`dkp2003_2001style.ips`** | yes | **the 2001-style races hack** (below; separate from the restores) |
+| `barrel_roll.ips` | yes | the barrel roll is a steady sideways dodge, as in the 2001 build |
+| `wide_courses.ips` | built locally | the courses' invisible walls moved outward (holds game data) |
+| **`dkp2003_2001style.ips`** | built locally | **the 2001-style races hack** (below; separate from the restores) |
 
 ## The conservative restore
 
@@ -170,8 +172,9 @@ screen and the credits picture. A whole cup was not played in the test.
 `dkp2003_2001style.ips` is a separate hack, not a restore: it makes the
 2003 races look and play more like the 2001 build's. It is
 `fix_sound_loop` + `no_agbprint` + the pieces below, for the original ROM.
-None of them uses anything from the 2001 build except measurements.
-Result SHA1: `d6f1e1cf5523e0356717a932339c28172c39431d`.
+None of them uses anything from the 2001 build except measurements
+([`docs/style_2001.md`](../docs/style_2001.md) compares the two builds).
+Result SHA1: `6b5a41b6a2703aa958831ae9b52b86685c9dd4a1`.
 
 It changes different bytes from both restores, so it can be merged with
 one: `python3 tools/merge_ips.py out.ips patches/dkp2003_restore_fuller.ips
@@ -204,6 +207,61 @@ finish (the last lap set in memory). Other courses were only seen while
 tuning, with an earlier version of the values. Unchanged from the original: the
 close view of the plane at GO and the plane drifting to the screen's edge
 in hard turns in the boss races. Not tested on hardware.
+
+### `barrel_roll.ips`: the barrel roll is a quick sideways dodge
+
+The 2003 roll (L + LEFT/RIGHT, `plane_roll`) speeds up and slows down over
+about 42 frames, and the plane keeps steering while it rolls. The 2001
+roll turns at one steady speed for about 30 frames and the heading does not
+change until it is over.
+
+* the roll starts at a steady 2048 (`pd+0x5C`, 4096 of a full turn every
+  game step: 32 frames) and its change (`pd+0x58`) is 0, so the sideways
+  slide, 1/8 of the roll speed, is steady too;
+* `plane_turn` and `plane_bank` are called through two stubs in
+  `race_shutdown` (after `overhead_camera`'s) that skip them during a
+  roll, so the stick does not turn or bank the plane; the invisible walls'
+  push (`pd+0x14`) is still added to the heading, or a rolling plane could
+  fly through a wall;
+* the wobble at the end, from the square of the roll speed, is scaled with
+  `>> 13` instead of `>> 5`, about the size it was;
+* the boss races' copy (`player_boss_roll`, `act_player_boss`) gets the
+  same start and wobble but keeps its steering.
+
+The button stays L with a direction (the 2001 build wants L or R pressed
+twice quickly). Checked in mGBA: rolls both ways in a race, the wobble
+after them, Boss Bother and Boss Brawl, and a cup race with random input.
+
+### `wide_courses.ips`: the courses' walls moved outward (built locally)
+
+**Not in the repository:** the new walls are made from the game's own, so
+`make patch` builds it from your `baserom.gba` with
+`tools/widen_walls.py`; it is part of the 2001-style ROM. On each of the 16
+race courses, in both directions:
+
+* the outside wall moves outward and the island's wall inward by up to 96
+  units, less where an island or strip would get narrower than 128, where
+  the outside wall would come within 112 of the map's edge, or where an
+  edge would get too shallow;
+* the play area (hit-polygon header) grows to the ground map less 32 on
+  each side, with the polygons' grid masks rebuilt;
+* each edge's line constant is computed from the rounded normal the game
+  uses, so the lines meet exactly at the corners (the original lines miss
+  them by up to 16 units, which lets planes through in the stock game too);
+* two tests in `player_track_edges`: at `0x08005B48` a wall of the first
+  list also catches a plane whose last position was up to 16 units past
+  its line (a plane crossing next to a corner was missed), and at
+  `0x0800590A` a wall of the second list only catches a plane less than 64
+  units past its line (a far edge across a bay of an island could catch
+  the plane and steer it into the island).
+
+Checked in mGBA with a random-flight test on all 16 courses both ways,
+four seeds: planes got at most 34 to 70 units past a wall, where the stock
+game reaches 34 to 98 when it does not escape (and escaped by thousands of
+units on two courses); with the whole 2001-style hack, 34 to 49. The
+computer racers completed at least as many laps as in the stock game on
+every course, both ways. Details in
+[`docs/style_2001.md`](../docs/style_2001.md#course-width).
 
 ## `fix_sound_loop.ips`: endless zinger buzz after a zipper
 

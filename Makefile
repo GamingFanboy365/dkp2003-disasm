@@ -62,7 +62,7 @@ clean:
 patch: patches/fix_sound_loop.ips patches/debug_menu.ips patches/no_agbprint.ips patches/dkp2003_fixes.ips patches/pause_menu.ips \
        patches/debug_menu_select.ips patches/no_version_number.ips patches/podium_tiles.ips patches/restore_code.ips \
        patches/dkp2003_restore_conservative.ips patches/dkp2003_restore_fuller.ips \
-       patches/overhead_camera.ips patches/dkp2003_2001style.ips
+       patches/overhead_camera.ips patches/barrel_roll.ips patches/wide_courses.ips patches/dkp2003_2001style.ips
 patches/fix_sound_loop.ips: patches/fix_sound_loop.s tools/make_patch.py $(BASEROM)
 	python3 tools/make_patch.py $(BASEROM) $< $@ dkp_fixed.gba
 patches/debug_menu.ips: patches/debug_menu.s tools/make_patch.py $(BASEROM)
@@ -115,7 +115,14 @@ patches/dkp2003_restore_fuller.ips: $(RESTORE_FULLER) tools/merge_ips.py $(BASER
 # from the restores, so it can also be merged with one of them.
 patches/overhead_camera.ips: patches/overhead_camera.s tools/make_patch.py $(BASEROM)
 	python3 tools/make_patch.py $(BASEROM) $< $@
-STYLE2001 := patches/fix_sound_loop.ips patches/no_agbprint.ips patches/overhead_camera.ips
+patches/barrel_roll.ips: patches/barrel_roll.s tools/make_patch.py $(BASEROM)
+	python3 tools/make_patch.py $(BASEROM) $< $@
+# holds the courses' wall and hit data, so it is built here and not kept in git
+patches/wide_courses.ips: tools/widen_walls.py tools/hits.py tools/make_patch.py $(BASEROM)
+	python3 tools/widen_walls.py $(BASEROM) $@
+
+STYLE2001 := patches/fix_sound_loop.ips patches/no_agbprint.ips patches/overhead_camera.ips patches/barrel_roll.ips \
+             patches/wide_courses.ips
 patches/dkp2003_2001style.ips: $(STYLE2001) tools/merge_ips.py $(BASEROM)
 	python3 tools/merge_ips.py $@ $(STYLE2001) --rom $(BASEROM) dkp2003_2001style.gba
 

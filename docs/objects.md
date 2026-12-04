@@ -156,6 +156,10 @@ mapped by holding buttons in mGBA from a saved race (screenshots of each):
 | 5 | automatic stunt | a blue booster (`+0x78`) during boost stage 2 | `plane_booster_stunt` |
 
 L + UP and R with a direction do nothing in this build.
+The 2001 build starts its roll and loop with L or R pressed twice quickly
+and a direction held; `barrel_roll.ips` makes the 2003 roll steady and
+locks the heading during it, as in 2001
+([`style_2001.md`](style_2001.md#barrel-roll)).
 
 `pd+0x24` is the boost (`plane_boost_update`): 1 through the booster ring,
 2, 3 with the flame trail (the `turbo` object, class 0x25), 4 at the end.

@@ -168,6 +168,15 @@ edge[count]   13 words:
   u16 next, prev        neighbouring edges (the list is a loop)
 ```
 
+The constants `d` and `cd` were computed from the exact normals, but the
+game tests a position with the stored normals, which are rounded to whole
+numbers. At coordinates of a few thousand that moves each line by up to 16
+units, so the lines do not meet exactly at the corners, and in tests planes
+sometimes slipped through the gaps (thousands of units, on 6 and 7 Reverse).
+The 2001-style hack's `wide_courses.ips` recomputes them from the rounded
+normals and moves the walls outward
+([`style_2001.md`](style_2001.md#course-width)).
+
 ## Flyby camera path (`flyby`, `flyby_rev`)
 
 The camera path of the course flyby before a race (and the debug menu's
