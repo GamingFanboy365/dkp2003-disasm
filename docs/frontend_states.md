@@ -192,6 +192,70 @@ Transitions: mcp_process(token) in a state -> new state, screen started
   0xFFFF  token any   -> 0x064  fe_title_init                
 ```
 
+## The options screen
+
+`fe_options_init(mode)` and `fe_options_process` are one list screen with
+two modes: 0, the options, and 1, the languages. `gOptionsModes` gives each
+mode `{title text, list of item texts, count}` (6 and 5 items); the items'
+texts are drawn into sprites once (`gOptionsItemSprites`), and seven rows are
+shown with the selected item always on the fourth. `gOptionsState` holds the
+cursor, the first row, the mode and a phase:
+
+| Phase | What happens |
+|---|---|
+| 0 | UP/DOWN move the cursor; SELECT moves down and wraps; A or START → phase 1 and B → phase 2, both with `fade_to_black` |
+| 1 | when the fade is done: mode 1 stores the cursor as the language (`gGameSetup + 0x18`) and calls `mcp_process(0)`; mode 0 jumps through a table of six addresses (below) |
+| 2 | when the fade is done: `mcp_process(0)` |
+
+In this build the options list is mostly test wiring. Every entry ends in
+`mcp_process(token)` in state `0x190`, which starts a screen in state `0x191`
+(any exit from that state returns to the options):
+
+| Item | Code | Result |
+|---|---|---|
+| Language | token 1 | `fe_options_init(1)`, the language list |
+| Sound | token 2 | `fe_name_init`, the initials screen |
+| Secret | sets `gGameSetup + 0x6C..0x77` to 1, 2, 3, 4 in turn, the 12 bytes after them to 1 where 0, and bit `0x10` in `+0x21` and `+0x22`; token 3 | unlocks everything; back to the title, which now leads to the DIFFICULTY (team) screen |
+| Multiplayer Weapons | token 4 | `fe_boss_win_init`, the YOU WIN screen |
+| Ghost | token 5 | `fe_credits_screen_init`, the credits |
+| Clear Scores | `save_defaults`, `save_write`; token 6 | back to the title |
+
+Every frame the screen also draws a build stamp in the corner: the number
+`0x16` (22), which is also the save format's version byte.
+
+The screen's own code allows more modes: modes other than 0 and 1 simply
+leave through `mcp_process(0)`. The fuller restore
+([`patches/README.md`](../patches/README.md)) uses that to add a Sound screen
+and a Clear Scores confirmation as modes 2 and 3.
+
+The initials screen (`fe_name_init`, `fe_name_process`) offers 32 symbols, A
+to Z and 0 to 5, because the three initials are packed 5 bits each into one
+halfword of the save (`gGameSetup + 0x24`). A enters a letter and, after the
+third, confirms; B deletes one. The count of letters entered is the byte at
+`0x0202D723`.
+
+## The save
+
+`eeprom_load` reads 64 blocks of 8 bytes (a 4 kbit EEPROM, `EEPROM_V122`)
+into `gSaveRead` and `gSaveImage`; a wrong ID or checksum gives
+`save_defaults`. `save_write` packs the saved fields of `gGameSetup` into
+`gSaveImage` (`save_pack`) and writes the blocks that changed. It is called
+when a screen finishes (`mcp_process`), in the options, and after a cup.
+
+| Offset | Contents |
+|---|---|
+| `0x00` | the ROM header's game code, `RARE` |
+| `0x04` | `gGameSetup + 0x1C` (word) |
+| `0x08`..`0x13` | 12 bytes: `+0x6C + i` in the low nibble, `+0x78 + i` in the high |
+| `0x14` | `+0x16` in the low nibble, the language (`+0x18`) in the high |
+| `0x16` | `+0x1F8` (halfword) |
+| `0x18`..`0x1A` | `+0x20`..`+0x22` |
+| `0x1B` | the version, `0x16` |
+| `0x1C`, `0x1E` | `+0x24` (halfword: the initials), `+0x26` (byte) |
+| `0x20`..`0xFD` | unused |
+| `0xFE` | checksum: minus the sum of bytes `0x00`..`0xFD` |
+| `0x100`..`0x1FF` | 256 bytes copied from `0x0202D948` (the records) |
+
 ## The title screen logo
 
 When the title screen opens (state `0x064`), the logo builds itself in

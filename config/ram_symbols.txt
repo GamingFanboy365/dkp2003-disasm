@@ -108,3 +108,7 @@
 0x0202D3DC gPodiumFrame             # cup podium: frame counter (stops at 499), +4 state (0 wait, 1 wait for A, 2 fading), +8.. the racers in 1st..3rd place
 0x0202EC44 gItemOdds                # the item odds table in use (weaponInit)
 0x0202EC48 gBossItemOdds            # the boss-level item odds table in use (weaponbossInit)
+0x0202D6F4 gOptionsState            # fe_options: +0 cursor, +4 first row shown, +8 mode (0 options, 1 languages), +0xC phase (0 choosing, 1 confirmed, 2 cancelled)
+0x0202D6B4 gOptionsItemSprites      # fe_options: the sprite of each item's text
+0x0202DC48 gSaveImage               # the 512-byte save as packed for the EEPROM (save_pack; bytes 0x20..0xFD are unused)
+0x0202DA48 gSaveRead                # the 512 bytes as last read from or written to the EEPROM

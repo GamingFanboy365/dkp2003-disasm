@@ -3,6 +3,7 @@
 == Gameplay ==
 * [[Characters in Diddy Kong Pilot (2003)|Nine characters]] in three teams: [[Team Kong]], [[Team Krem]] and [[Team Cranky]].
 * Modes: [[Cups (Diddy Kong Pilot)|Cups]], [[Time Trial]], [[Cranky Challenge]], [[VS. Mode]] and [[Battle]].
+* An [[Options (Diddy Kong Pilot)|options menu]], most of whose entries are placeholders in this build.
 * [[Items in Diddy Kong Pilot (2003)|Items]]: [[Zinger]], [[Pink Buzz]], [[Blue Buzz]], [[TNT Barrel]], [[Rambi]], [[Wrench Barrel]].
 
 == Courses ==

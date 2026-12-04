@@ -60,7 +60,8 @@ clean:
 # IPS patches (see patches/README.md)
 .PHONY: patch
 patch: patches/fix_sound_loop.ips patches/debug_menu.ips patches/no_agbprint.ips patches/dkp2003_fixes.ips patches/pause_menu.ips \
-       patches/debug_menu_select.ips patches/no_version_number.ips patches/dkp2003_restore_conservative.ips
+       patches/debug_menu_select.ips patches/no_version_number.ips patches/options_menu.ips \
+       patches/dkp2003_restore_conservative.ips patches/dkp2003_restore_fuller.ips
 patches/fix_sound_loop.ips: patches/fix_sound_loop.s tools/make_patch.py $(BASEROM)
 	python3 tools/make_patch.py $(BASEROM) $< $@ dkp_fixed.gba
 patches/debug_menu.ips: patches/debug_menu.s tools/make_patch.py $(BASEROM)
@@ -86,4 +87,14 @@ RESTORE_CONSERVATIVE := patches/fix_sound_loop.ips patches/no_agbprint.ips patch
                         patches/debug_menu_select.ips patches/no_version_number.ips
 patches/dkp2003_restore_conservative.ips: $(RESTORE_CONSERVATIVE) tools/merge_ips.py $(BASEROM)
 	python3 tools/merge_ips.py $@ $(RESTORE_CONSERVATIVE) --rom $(BASEROM) dkp2003_restore_conservative.gba
+
+# The fuller restore: the conservative one plus new work. options_menu.ips is
+# this project's own code (restore/), compiled and appended to the ROM; it
+# replaces the code that drew the "22", so no_version_number is not needed.
+patches/options_menu.ips: $(wildcard restore/*) tools/build_restore.py tools/make_patch.py tools/fetext.py $(BASEROM)
+	python3 tools/build_restore.py $(BASEROM) $@
+RESTORE_FULLER := patches/fix_sound_loop.ips patches/no_agbprint.ips patches/pause_menu.ips \
+                  patches/debug_menu_select.ips patches/options_menu.ips
+patches/dkp2003_restore_fuller.ips: $(RESTORE_FULLER) tools/merge_ips.py $(BASEROM)
+	python3 tools/merge_ips.py $@ $(RESTORE_FULLER) --rom $(BASEROM) dkp2003_restore_fuller.gba
 

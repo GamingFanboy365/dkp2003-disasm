@@ -396,12 +396,17 @@ code.
 
 ## Patches and play-testing
 
-`patches/` has a bug-fix IPS for the endless zinger buzz you get when a CPU
-racer's purple zinger hits you as you take a zipper, an IPS that boots
-into the hidden debug menu, and `no_agbprint.ips`, which turns off the
-leftover debug printing so the ROM boots on flash carts (see
-[`patches/README.md`](patches/README.md)). `tools/emu/` has the
-headless mGBA harness that reproduces the zinger bug from power-on and verifies the fix.
+`patches/` has IPS patches for the original ROM
+([`patches/README.md`](patches/README.md)): a fix for the endless zinger buzz
+you get when a CPU racer's purple zinger hits you as you take a zipper;
+`no_agbprint.ips`, which turns off the leftover debug printing so the ROM
+boots on flash carts; two ways into the hidden debug menu; and two
+"restores" that `make patch` builds from your ROM. The **conservative
+restore** only fixes and reconnects what the ROM already contains. The
+**fuller restore** adds new work on top, starting with a working options
+menu (`restore/`, C code compiled and appended to the ROM). `tools/emu/` has
+the headless mGBA harness that reproduces the zinger bug from power-on and
+verifies the fixes.
 
 ## Status / TODO
 

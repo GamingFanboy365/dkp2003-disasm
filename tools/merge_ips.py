@@ -53,6 +53,8 @@ def main():
     if rom_args:
         rom = bytearray(open(rom_args[0], 'rb').read())
         for off, data in merged:
+            if off + len(data) > len(rom):          # a patch may append to the ROM
+                rom += bytes(off + len(data) - len(rom))
             rom[off:off + len(data)] = data
         open(rom_args[1], 'wb').write(rom)
         print('%s: SHA1 %s' % (rom_args[1], hashlib.sha1(rom).hexdigest()))

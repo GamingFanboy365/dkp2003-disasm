@@ -15,7 +15,9 @@ the others, so they can be applied alone or together, in any order
 | `no_version_number.ips` | yes | removes the "22" from the options and language screens |
 | `debug_menu.ips` | yes | always boots into the debug menu (for study) |
 | `pause_menu.ips` | built locally | readable pause menu: title and options (holds game graphics) |
+| `options_menu.ips` | yes | a working options menu: new code (below) |
 | **`dkp2003_restore_conservative.ips`** | built locally | **the conservative restore** (below) |
+| **`dkp2003_restore_fuller.ips`** | built locally | **the fuller restore** (below) |
 
 ## The conservative restore
 
@@ -34,10 +36,56 @@ from power-on through the menus into a race the screens are the same as
 with the fixes alone, except for the missing "22"; saving still works.
 It is not committed because it contains `pause_menu.ips`.
 
-Left for a fuller restore, because they need new work rather than
-reconnecting: the options menu's placeholder items (Sound opens the NAME
-screen, Multiplayer Weapons the YOU WIN screen), the missing ç and ñ glyphs,
-the unfinished cup podium, and anything from the 2001 build.
+## The fuller restore
+
+`dkp2003_restore_fuller.ips` is the conservative restore plus new work that
+finishes what the prototype left as placeholders. So far that is
+`options_menu.ips`, which also removes the "22" (so `no_version_number` is
+not part of it). Result SHA1: `671655de8bee09412a6d2bf148c00171d4f1edd1`;
+the ROM grows by the size of the new code (912 bytes).
+
+Still open for it: the missing ç and ñ glyphs, the unfinished cup podium,
+6-9 on the initials screen, the debug menu's Level item, and anything from
+the 2001 build.
+
+### `options_menu.ips`: a working options menu
+
+In the original, most options entries are test wiring: Sound opens the
+initials screen, Multiplayer Weapons the YOU WIN screen and Ghost the
+credits ([`docs/frontend_states.md`](../docs/frontend_states.md)). The game
+has what real versions need but never built the screens. This patch does:
+
+| Entry | Now |
+|---|---|
+| Sound | a SOUND screen: Music and Effects, 0 to 16 each, changed with LEFT/RIGHT and heard at once |
+| Multiplayer Weapons | On / Off, toggled in the list (A, LEFT or RIGHT). Off: barrels give no items in the multiplayer modes |
+| Ghost | On / Off. Off: Time Trial records and shows no ghost |
+| Clear Scores | asks first: a CLEAR SCORES screen with No (selected) and Yes |
+| initials screen | once three initials are entered, the prompt reads "A: OK   B: Delete" |
+| Language, Secret | unchanged |
+
+How it is built: `restore/options.c` is new code, compiled for the GBA and
+appended to the end of the ROM (`tools/build_restore.py`); `restore/hooks.s`
+connects it. It reuses the game's list screen by adding two modes to its
+mode table, replaces `fe_get_text` with a version that also knows the new
+strings, and runs a hook each frame where the "22" was drawn. The Music and
+Effects levels drive the engine's own master volume and balance
+(`sound_set_master`, which nothing called). The four settings are kept in
+unused bytes of the save image (`0x20`: `A5`, music, effects, flags), so they
+are saved, loaded and checksummed with the rest of the save; a save without
+them gets the defaults (16, 16, both On). Three small stubs sit in
+`fe_text_draw_font`, which nothing calls: the boot hook that applies the
+saved levels, the Ghost test in `ghost_start`, and the weapons test in
+`weaponAllocate`.
+
+Checked in mGBA: every entry; the levels reach the engine (Music 11 and
+Effects 13 give master 13, balance 2) and survive a power cycle; Ghost Off
+stops the Time Trial recorder; Clear Scores "No" keeps and "Yes" clears what
+the original cleared; from power-on into a race the screens match the
+conservative restore. **Not tested:** real multiplayer. The weapons switch
+was only checked by setting the game's mode value during a single-player
+race (items stopped with the switch off, and single-player modes were not
+affected), and none of this has run on hardware yet.
 
 ## `fix_sound_loop.ips`: endless zinger buzz after a zipper
 

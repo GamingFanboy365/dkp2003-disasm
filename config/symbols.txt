@@ -1075,3 +1075,6 @@ ovl_b:0x03004DA0 ovl_b_hblank       # hblank: BG2/BG3 affine registers and backd
 0x08639220 gLifeMeterSprite         # Rare sprite container (9 one-tile frames): the boss-level life meter (init_life_meter)
 0x088501B0 gSplitSamples            # 27 one-sample records shared by the keyboard-split music instruments (indexed by their note maps)
 0x0885021C gDrumSamples             # 35 one-sample records of the drum kit (music instrument 40), indexed by its note map
+0x0805195C gOptionsItems            # 6 text entries of the options list: Language, Sound, Secret, Multiplayer Weapons, Ghost, Clear Scores
+0x08051974 gLanguageItems           # 5 text entries of the language list
+0x08051988 gOptionsModes            # 2 x {title text, items, count}: fe_options_init(0) options, (1) languages
