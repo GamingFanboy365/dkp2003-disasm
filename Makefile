@@ -59,7 +59,7 @@ clean:
 
 # IPS patches (see patches/README.md)
 .PHONY: patch
-patch: patches/fix_sound_loop.ips patches/debug_menu.ips patches/no_agbprint.ips patches/dkp2003_fixes.ips patches/pause_title.ips \
+patch: patches/fix_sound_loop.ips patches/debug_menu.ips patches/no_agbprint.ips patches/dkp2003_fixes.ips patches/pause_menu.ips \
        patches/debug_menu_select.ips patches/no_version_number.ips patches/dkp2003_restore_conservative.ips
 patches/fix_sound_loop.ips: patches/fix_sound_loop.s tools/make_patch.py $(BASEROM)
 	python3 tools/make_patch.py $(BASEROM) $< $@ dkp_fixed.gba
@@ -71,18 +71,18 @@ patches/no_agbprint.ips: patches/no_agbprint.s tools/make_patch.py $(BASEROM)
 patches/dkp2003_fixes.ips: patches/fix_sound_loop.s patches/no_agbprint.s tools/make_patch.py $(BASEROM)
 	mkdir -p build && cat patches/fix_sound_loop.s patches/no_agbprint.s > build/dkp2003_fixes.s
 	python3 tools/make_patch.py $(BASEROM) build/dkp2003_fixes.s $@ dkp2003_fixes.gba
-# recoloured pause-menu title: holds game graphics, so it is built here and not committed
-patches/pause_title.ips: tools/pause_title_patch.py tools/rare_sprite.py $(BASEROM)
-	python3 tools/pause_title_patch.py $(BASEROM) $@ dkp_pause_title.gba
+# recoloured pause menu: holds game graphics, so it is built here and not committed
+patches/pause_menu.ips: tools/pause_menu_patch.py tools/rare_sprite.py $(BASEROM)
+	python3 tools/pause_menu_patch.py $(BASEROM) $@ dkp_pause_menu.gba
 patches/debug_menu_select.ips: patches/debug_menu_select.s tools/make_patch.py $(BASEROM)
 	python3 tools/make_patch.py $(BASEROM) $< $@
 patches/no_version_number.ips: patches/no_version_number.s tools/make_patch.py $(BASEROM)
 	python3 tools/make_patch.py $(BASEROM) $< $@
 
 # The conservative restore: the fixes, plus what the ROM already contains but
-# never reaches. One patch for the original ROM. It includes pause_title.ips
+# never reaches. One patch for the original ROM. It includes pause_menu.ips
 # (game graphics), so it is built here and not committed.
-RESTORE_CONSERVATIVE := patches/fix_sound_loop.ips patches/no_agbprint.ips patches/pause_title.ips \
+RESTORE_CONSERVATIVE := patches/fix_sound_loop.ips patches/no_agbprint.ips patches/pause_menu.ips \
                         patches/debug_menu_select.ips patches/no_version_number.ips
 patches/dkp2003_restore_conservative.ips: $(RESTORE_CONSERVATIVE) tools/merge_ips.py $(BASEROM)
 	python3 tools/merge_ips.py $@ $(RESTORE_CONSERVATIVE) --rom $(BASEROM) dkp2003_restore_conservative.gba

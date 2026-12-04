@@ -1,22 +1,28 @@
 #!/usr/bin/env python3
 """
-Build patches/pause_title.ips: recolour the "PAUSE OPTIONS" title of the
-in-race pause menu.
+Build patches/pause_menu.ips: readable colours for the in-race pause menu.
 
 The pause menu (sprite set 44, Rare container at ROM 0x755D00, shown by
 act_pause) has no palette of its own: it is drawn with OBJ palette 0, the
-race HUD's. The options use its reds and yellows, but the title's letters
-use slots 13-15, which in that palette are light grey, dark grey and white
-(for the course map), so the title comes out washed out. This remaps those
-three slots, which only the title uses, to the palette's oranges:
-13 (light grey) -> 4, 14 (dark grey) -> 3, 15 (white) -> 7. The HUD
-palette itself is unchanged.
+race HUD's. Two things look wrong with it:
+
+* the "PAUSE OPTIONS" title uses slots 13-15, which in that palette are the
+  course map's light grey, dark grey and white, so it comes out washed out.
+  Only the title uses those slots; they are remapped to the palette's
+  oranges: 13 -> 4, 14 -> 3, 15 -> 7.
+* the options (pixel rows 29 and below): unselected items are bright yellow
+  (11) with a slightly darker yellow edge (9), hard to read on sand, and the
+  selected item is red with a dark brown core (5). There, the edge 9 becomes
+  dark brown (5), and the selected item's core 5 becomes bright yellow (11).
+
+The HUD palette itself is unchanged. Each frame is 64 x 64 pixels, 8 x 8
+tiles in reading order, one frame per selected option.
 
 The container is re-encoded with tools/rare_sprite.py and must not grow;
 the IPS holds only the changed bytes. Because those bytes are game graphics,
 the .ips is built from the user's ROM (make patch) and not committed.
 
-Usage: pause_title_patch.py baserom.gba out.ips [patched.gba]
+Usage: pause_menu_patch.py baserom.gba out.ips [patched.gba]
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,14 +30,22 @@ import rare_sprite
 from make_patch import ips
 
 OFF = 0x755D00
-REMAP = {13: 4, 14: 3, 15: 7}
+TITLE = {13: 4, 14: 3, 15: 7}        # everywhere (only the title uses these slots)
+OPTIONS = {9: 5, 5: 11}              # pixel rows >= OPTIONS_TOP only
+OPTIONS_TOP = 29
+BOTH = {**TITLE, **OPTIONS}
 
 
 def recolour(tiles):
+    """One frame: 64 tiles of 8 x 8 4bpp pixels, 8 tiles per row."""
+    assert len(tiles) == 64 * 32
     b = bytearray(tiles)
     for i, v in enumerate(b):
+        t, o = divmod(i, 32)
+        row = (t // 8) * 8 + o // 4
+        m = BOTH if row >= OPTIONS_TOP else TITLE
         lo, hi = v & 15, v >> 4
-        b[i] = (REMAP.get(hi, hi) << 4) | REMAP.get(lo, lo)
+        b[i] = (m.get(hi, hi) << 4) | m.get(lo, lo)
     return bytes(b)
 
 

@@ -14,7 +14,7 @@ the others, so they can be applied alone or together, in any order
 | `debug_menu_select.ips` | yes | hold SELECT while booting for the hidden debug menu |
 | `no_version_number.ips` | yes | removes the "22" from the options and language screens |
 | `debug_menu.ips` | yes | always boots into the debug menu (for study) |
-| `pause_title.ips` | built locally | readable pause-menu title (holds game graphics) |
+| `pause_menu.ips` | built locally | readable pause menu: title and options (holds game graphics) |
 | **`dkp2003_restore_conservative.ips`** | built locally | **the conservative restore** (below) |
 
 ## The conservative restore
@@ -24,15 +24,15 @@ or reconnects what the ROM already contains, and changes nothing else:
 
 1. `fix_sound_loop`: the endless zinger buzz;
 2. `no_agbprint`: boots on flash carts;
-3. `pause_title`: the pause menu's title is readable;
+3. `pause_menu`: the pause menu's title and options are readable;
 4. `debug_menu_select`: the complete but unreachable debug menu opens when
    SELECT is held during boot;
 5. `no_version_number`: no "22" build stamp on the options screens.
 
-Result SHA1: `3b34da39edc6fa73e43006ad42adeab5398cb866`. Checked in mGBA:
+Result SHA1: `5bd7752fb25c689e76b21a84a9994981f0ce2b55`. Checked in mGBA:
 from power-on through the menus into a race the screens are the same as
 with the fixes alone, except for the missing "22"; saving still works.
-It is not committed because it contains `pause_title.ips`.
+It is not committed because it contains `pause_menu.ips`.
 
 Left for a fuller restore, because they need new work rather than
 reconnecting: the options menu's placeholder items (Sound opens the NAME
@@ -141,28 +141,35 @@ failed assert.
 The game saves to EEPROM (`EEPROM_V122`); set the cart to EEPROM if it
 does not pick it.
 
-## `pause_title.ips`: readable pause-menu title (built locally)
+## `pause_menu.ips`: readable pause menu (built locally)
 
 **Not in the repository:** its bytes are recoloured game graphics, so
 `make patch` builds it from your `baserom.gba` with
-`tools/pause_title_patch.py`. Apply it to the original ROM, alone or after
+`tools/pause_menu_patch.py`. Apply it to the original ROM, alone or with
 the other patches (it changes different bytes).
 
 **Symptom:** in a race, the pause menu's "PAUSE OPTIONS" title is drawn in
-grey and white with a thin yellow edge, while CONTINUE / RESTART / QUIT
-are red and yellow.
+grey and white with a thin yellow edge, and the unselected options are
+yellow with a slightly darker yellow edge, hard to read on sand.
 
 **Cause:** the pause menu (sprite set 44, `act_pause`) has no palette of
-its own; it is drawn with OBJ palette 0, the race HUD's. The options use
-that palette's reds and yellows, but the title's letters use slots 13-15,
-which hold the light grey, dark grey and white of the course map.
+its own; it is drawn with OBJ palette 0, the race HUD's. The title's
+letters use slots 13-15, which hold the light grey, dark grey and white of
+the course map.
 
-**Fix:** slots 13-15 are only used by the title, so the patch remaps them
-in the sprite's pixels to the HUD palette's oranges (13 -> 4, 14 -> 3,
-15 -> 7) and re-encodes the container in place (it comes out at exactly its
-original size, 0x1280 bytes). The HUD palette is not touched, so the map and
-counters keep their colours. Checked in mGBA: the title is orange with its
-yellow outline, and selecting the options works as before.
+**Fix:** only the sprite's pixels change, with colours already in that
+palette; the HUD palette is not touched, so the map and counters keep their
+colours.
+
+* Title: slots 13-15, which only the title uses, become the palette's
+  oranges (13 -> 4, 14 -> 3, 15 -> 7).
+* Options (pixel rows 29 and below): the unselected items' edge goes from
+  yellow (9) to dark brown (5), and the selected item's dark brown core (5)
+  becomes bright yellow (11).
+
+The container is re-encoded in place and comes out at its original size
+(0x1280 bytes). Checked in mGBA with each option selected; Continue,
+Restart and Quit work as before.
 
 ## `debug_menu_select.ips`: the debug menu on SELECT
 
