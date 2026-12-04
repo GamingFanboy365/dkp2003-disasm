@@ -107,7 +107,7 @@ FRONTEND_SCREENS = [
     ('menu_leaves', 0x0AFD52, 8, [0x1BEF10], 0x055C50),       # fe_load_bg_palettes
     ('menu_girders', 0x0B4D54, 8, [0x1BF414], 0x055E50),
     ('menu_lava', 0x0B9D16, 8, [0x1BF918], 0x056050),
-    ('podium', None, None, [0x1B9C68, 0x1BA16C, 0x1BA670], 0x054C50),   # fe_cups_win (its tiles: raw)
+    ('podium', 0x09950A, 4, [0x1B9C68, 0x1BA16C, 0x1BA670], 0x054C50),  # fe_cups_win (whose code loads the tiles 2 bytes off)
     ('spotscreen', 0x09E9AC, 4, [0x1BAB74], 0x055050),        # fe_spotscreen: team select (the code
                                                                # points at this tileset's count)
     ('spotscreen2', 0x0A698E, 4, [0x1BB4D8], 0x055050),       # fe_spotscreen2: the same picture

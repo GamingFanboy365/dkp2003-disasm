@@ -1047,7 +1047,7 @@ ovl_b:0x03004DA0 ovl_b_hblank       # hblank: BG2/BG3 affine registers and backd
 0x08051838 gPodiumDrifters          # 2 x 0x24-byte sprite records (sprite, palette, angle/sx/sy/x/y tables, ...) for fe_cups_win_draw_spin
 0x08051884 gPodiumVoiceFrame        # s16 per character: the frame of the podium screen on which the winner's voice plays
 0x08051B90 gCharVoices              # 9 characters x 12 sound IDs (their voice clips, consecutive per character): podium, boss win, gamesfx_play_voice
-0x0809950E gPodiumTiles             # fe_cups_win's background: 677 4bpp tiles, count (u16) 4 bytes before; the last tile runs 2 bytes into spotscreen's tile count, so it stays raw
+0x0809950E gPodiumTilesWrong        # the address fe_cups_win_init copies its tiles from: 2 bytes into the tile data (the set is count 677 at 0x0809950A, tiles from 0x0809950C), which garbles the scene; patches/podium_tiles.s
 0x0884F05C gItemOddsSingleCup       # item odds, 9 item types x 8 race positions, s32 percent (weaponInit picks one per mode; tools/odds.py)
 0x0884F17C gItemOddsMultiCup
 0x0884F29C gItemOddsVersus2P

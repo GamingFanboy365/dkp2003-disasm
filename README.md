@@ -77,7 +77,7 @@ offsets, sizes and types.
 | Front-end text (1) | `text/frontend.txt` | all menu and dialogue text, one string per line, plus the six language tables (below) |
 | Tilemaps (2) | `*.bin` | front-end BG tilemaps |
 | Fonts (3) | `graphics/fonts/*.png` + `*.json`, `*_glyphs.txt`, `*_palette.pal` | the front end's small and medium fonts (a blank frame, then ASCII `!` to `~` without `*`) and the NAME screen's big letters; each font's glyph table gives the sprite frame and width of every text code ([`tools/glyphs.py`](tools/glyphs.py)) |
-| Tables (19) | `tables/<user>/<offset>.txt`, `tables/<name>.txt` | every other pointer-free data block, as hex, named after the code that uses it (or its symbol); the header lists all its users. The field meanings of most are not worked out |
+| Tables (18) | `tables/<user>/<offset>.txt`, `tables/<name>.txt` | every other pointer-free data block, as hex, named after the code that uses it (or its symbol); the header lists all its users. The field meanings of most are not worked out |
 | Characters (9) | `characters/<n>_<name>/record.s`, `accel_curve.txt`, `drag_curve.txt`, `palette_*.pal`, `anim_*.txt` | each character's handling: turn speed, top speed, climb and dive, the speed curves, with the fields named, and their idle animations on the character select screen ([`docs/characters.md`](docs/characters.md)) |
 | Intro movies (2) | `movies/*.png` + `*.json` | the boot movies (below): every frame of 240 × 160, one below the other, in the movie's palette |
 | Track-select icons (24) | `levels/tracks/NN_icons.s` | where each course's theme icons sit on the track-select map, one `map_icon x, y` each |

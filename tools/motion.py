@@ -19,7 +19,7 @@ podium_motion (0x08654D20, 25 tables of 430 frames)
     The cup podium (fe_cups_win): the 2nd-place racer, the winner and the
     3rd-place racer, then two sprites that drift down from the top right.
     Five tables per sprite: x, y, angle (16-bit, -16384 = upright), x scale
-    and y scale (256 = normal size, 0 = shrunk to nothing, i.e. hidden).
+    and y scale (256 = normal size; 0 collapses the sprite onto its centre pixel).
     fe_cups_win_draw_spin draws entry t of each on frame t; the racers'
     tables hang off their records at 0x0202D370 (fe_cups_win_init), the
     drifting sprites' off gUnk_08051838. The frame counter runs on to 499,
@@ -49,7 +49,7 @@ LAYOUTS = {
     'podium_motion': dict(
         frames=430,
         title='the cup podium animation (fe_cups_win)',
-        notes=['x/y: sprite position (y is drawn 12 lower); ang: 16-bit angle, -16384 upright; sx/sy: scale, 256 = normal, 0 = hidden',
+        notes=['x/y: sprite position (y is drawn 12 lower); ang: 16-bit angle, -16384 upright; sx/sy: scale, 256 = normal',
                'the game reads frames 0..499: frames 430..499 of a column are the first 70 entries of the next column'],
         columns=['2nd_x', '2nd_y', '2nd_ang', '2nd_sx', '2nd_sy',
                  '1st_x', '1st_y', '1st_ang', '1st_sx', '1st_sy',

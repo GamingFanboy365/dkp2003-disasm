@@ -28,7 +28,7 @@ UP/DOWN move the cursor, a sprite square in the left column.
 | 3 | **Flyby** | A, B or START | `game_init` with the current setup: a camera flyby of the track |
 | 4 | **Edit Flyby** | A, B or START | sets the play mode to 3 (or 4 if Reverse), then `game_init`. This is presumably the editor for the flyby camera paths |
 | 5 | **New Frontend** | A, B or START | `fe_title_init`: the normal front end, which suggests the debug menu was the "old" front end |
-| 6 | **Cup Win** | A, B or START | `fe_cups_win_init`: a cup podium scene (the racers' planes on a podium under a banner). Nothing else calls it: when a cup is won, the game uses `fe_cups_win2_init` (a plane towing a FINISHED banner, then the racers flying past) and `fe_cups_trophy_init` (KONGRATULATIONS / You won) instead. Its "CONGRATULATIONS" banner is garbled, and that is in the data itself (see below) |
+| 6 | **Cup Win** | A, B or START | `fe_cups_win_init`: a cup podium scene (the racers' planes on a podium under a banner). Nothing else calls it: when a cup is won, the game uses `fe_cups_win2_init` (a plane towing a FINISHED banner, then the racers flying past) and `fe_cups_trophy_init` (KONGRATULATIONS / You won) instead. The scene comes out garbled, because of a two-byte error in the address its tiles are copied from (see below) |
 | 7 | **Volume** *n* | LEFT / RIGHT | −4 … 4. Sets the music and effect volumes from `gDbgVolumeTable` and plays test sound 0x4E |
 | 8 | **Play Mode** *Normal/Reverse* | A / B | `gGameSetup + 2`: 0 Normal, 1 Reverse |
 
@@ -54,20 +54,30 @@ next block (level 06 data). They land off-screen. The font DMA copies 8 KB,
 but only 224 glyphs (up to `0x3222C`) are stored there. The last 32 "glyphs"
 are AGBPrint library code and are never drawn.
 
-## The podium scene's banner is broken in the ROM
+## The podium scene is garbled by a two-byte error
 
 The cup-win podium (`fe_cups_win_init`) draws its three background layers
-straight from the ROM: 4bpp tiles from `0x09950E` (`gPodiumTiles`: 677 tiles, the last of them running two bytes into the next tileset's count) and 32×32 maps
-from `0x1B9C6C`, `0x1BA170` and `0x1BA674`. Nothing is built at run time.
-Rendered from those bytes, the "CONGRATULATIONS" banner is garbled tile by
-tile: each 8×8 tile holds part of a letter, but the parts don't line up.
-Shifting every tile number by a constant doesn't fix it (the original
-numbering joins best), so the tiles aren't simply offset. The map seems to
-point at tiles from a different version of the tileset, as if the tileset
-was rebuilt after the map was made. The rest of the scene (jungle, podium)
-looks right. Either way, the scene could not have shipped in this state.
-That may be part of why the game uses the FINISHED banner and the trophy
-screen instead, but nothing in the ROM says so.
+straight from the ROM: 4bpp tiles and 32×32 maps from `0x1B9C6C`, `0x1BA170`
+and `0x1BA674`. In the game the whole picture comes out garbled: every 8×8
+tile is split down the middle, in the banner, the jungle and the podium.
+
+The graphics are intact; the code loads them from the wrong place. A tile
+set is stored as a 16-bit tile count followed by the tiles, and a screen's
+code holds the address of the tiles and steps back 2 bytes for the count
+(`fe_cranky_init`: `subs r5, #2`). The podium's set is at `0x0809950A`
+(677 tiles), so its tiles start at `0x0809950C`. But `fe_cups_win_init`
+holds `0x0809950E` (`gPodiumTilesWrong`) and steps back 4: it finds the
+count, and copies the tiles from 2 bytes, 4 pixels, too far along. It looks
+as if the set once had a 4-byte header. Read from the right address, the
+scene is complete: a "CONGRATULATIONS" banner between two poles, a jungle
+path and a red podium numbered 2, 1, 3 (`make extract` writes it to
+`assets/graphics/frontend/podium/`, with a preview).
+[`patches/podium_tiles.ips`](../patches/podium_tiles.s) fixes the two
+instructions.
+
+The scene could not have shipped in this state. That may be part of why
+the game uses the FINISHED banner and the trophy screen instead, but nothing
+in the ROM says so.
 
 How a real cup ends: the front end's flow controller (`mcp_process`,
 state in `gMcpState`; see [`frontend_states.md`](frontend_states.md)) goes to state `0xD6`,
@@ -90,8 +100,10 @@ sprites that drift down from the top right, swaying (`gPodiumDrifters`,
 `0x08051838`; their graphics are the sprite sets filed as
 `levels/tracks/5f_theme_7` and `_8`). Each sprite reads five tables, one
 signed halfword per frame: x, y, angle, x scale and y scale. A scale of 0
-hides the sprite: the reciprocal table gives `0xFFFFFFFF` for 0, which
-shrinks it to nothing. The 25 tables, 430 frames each, are one block at
+does not hide a sprite: the reciprocal table gives `0xFFFFFFFF` for 0, and
+the sprite collapses onto its centre pixel, a solid block. The scene only
+avoids that because its leftover positions (below) are off-screen. The 25
+tables, 430 frames each, are one block at
 `0x08654D20`. `make extract` writes the block to
 `assets/frontend/podium_motion.txt`, one line per frame
 ([`tools/motion.py`](../tools/motion.py)).
@@ -117,9 +129,14 @@ the tables stored just before them, as if the tool that wrote the tables
 reused its buffer without clearing it. So once a racer's span ends, it
 leaves its step: Dixie (3rd in the test) jumps off-screen at frame 201 and
 comes back as a small sprite at the top left around frame 260; Donkey Kong
-(2nd) is shrunk to nothing after frame 280. The counter runs on to 499 and
+(2nd) is gone after frame 280. The counter runs on to 499 and
 stops there, and the screen then waits for A. But the tables are only 430
 frames long, so from frame 430 each is read past its end, into the start of
-the next table: the winner gets x = 0 and scale 0 and vanishes too, about
-seven seconds in, leaving the podium empty until A is pressed.
-Like the garbled banner, this suggests the scene was never finished.
+the next table: the winner vanishes too, about seven seconds in, leaving
+the podium empty until A is pressed. So the motion data was never finished,
+even though the picture is.
+
+The fuller restore ([`patches/README.md`](../patches/README.md)) completes
+the scene: longer tables in which each racer stays on its step and its
+rocking dies away, and a place in the cup flow between the FINISHED banner
+and the trophy screen.

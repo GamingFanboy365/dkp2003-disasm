@@ -13,9 +13,11 @@ the others, so they can be applied alone or together, in any order
 | `dkp2003_fixes.ips` | yes | the two above in one patch (result SHA1 `340c69771894bded9e753a7889ca07e0fc5c4c34`) |
 | `debug_menu_select.ips` | yes | hold SELECT while booting for the hidden debug menu |
 | `no_version_number.ips` | yes | removes the "22" from the options and language screens |
+| `podium_tiles.ips` | yes | the unused cup podium's picture comes out right |
 | `debug_menu.ips` | yes | always boots into the debug menu (for study) |
 | `pause_menu.ips` | built locally | readable pause menu: title and options (holds game graphics) |
 | `restore_code.ips` | yes | the fuller restore's new code: a working options menu and a Time Trial clock (below) |
+| `podium_motion.ips` | built locally | the podium's racers stay on their steps (holds game data) |
 | `accent_glyphs.ips` | built locally | the letters ç and ñ for the menu fonts (holds game graphics; needs `restore_code.ips`) |
 | **`dkp2003_restore_conservative.ips`** | built locally | **the conservative restore** (below) |
 | **`dkp2003_restore_fuller.ips`** | built locally | **the fuller restore** (below) |
@@ -30,9 +32,11 @@ or reconnects what the ROM already contains, and changes nothing else:
 3. `pause_menu`: the pause menu's title and options are readable;
 4. `debug_menu_select`: the complete but unreachable debug menu opens when
    SELECT is held during boot;
-5. `no_version_number`: no "22" build stamp on the options screens.
+5. `no_version_number`: no "22" build stamp on the options screens;
+6. `podium_tiles`: the unused cup podium, which the debug menu's Cup Win
+   item opens, is no longer garbled.
 
-Result SHA1: `33078c21f54a8284bf00e1b37f14ab79266f3d6c`. Checked in mGBA:
+Result SHA1: `67975319c69be83aec5635003ba26842a3eac4fd`. Checked in mGBA:
 from power-on through the menus into a race the screens are the same as
 with the fixes alone, except for the missing "22"; saving still works.
 It is not committed because it contains `pause_menu.ips`.
@@ -45,12 +49,12 @@ patch, `restore_code.ips`: this project's own code (`restore/`), compiled
 for the GBA and appended to the end of the ROM by `tools/build_restore.py`,
 with hooks from the game's code (`restore/hooks.s`). It also removes the
 "22" (so `no_version_number` is not part of the fuller restore). The other
-piece is `accent_glyphs.ips`. Result SHA1:
-`eed8f57789caa5dcb77516c9090721974a491646`; the ROM grows by about 30 KB (the new
-code, then two font copies at fixed offsets).
+pieces are `accent_glyphs.ips`, `podium_tiles.ips` and `podium_motion.ips`.
+Result SHA1: `951a64434881dd59baddabe7313ba21cf23e7513`; the ROM grows by about 60 KB (the new
+code, then two font copies and the podium's tables at fixed offsets).
 
-Still open for it: the unfinished cup podium, 6-9 on the initials screen
-and the debug menu's Level item.
+Still open for it: 6-9 on the initials screen and the debug menu's Level
+item.
 
 ### A working options menu
 
@@ -133,6 +137,31 @@ drawn glyph by glyph each frame (`fe_text_draw`) still skips the two codes.
 The patch is built from your ROM and not committed, because the copies are
 the game's font graphics; only the added marks are new. Checked in mGBA:
 the list reads "Français" and "Español".
+
+### The cup podium
+
+The game has a complete podium scene that only the debug menu opens
+([`docs/debug_menu.md`](../docs/debug_menu.md)). Three things kept it from
+being shown, and the fuller restore deals with each:
+
+1. **The picture is garbled** in the game. `podium_tiles.ips` (also in the
+   conservative restore): `fe_cups_win_init` copies its tiles from 2 bytes
+   too far along; the patch corrects the address and the step back to the
+   tile count. The graphics themselves were always complete.
+2. **The racers leave their steps.** `podium_motion.ips`
+   (`tools/podium_patch.py`): each sprite's motion tables only cover part of
+   the scene, and the frame counter runs past their end. The patch appends
+   25 longer tables (512 frames) and points the scene at them. Every
+   original frame is kept. After a racer's last original frame it keeps its
+   place and its rocking dies away to upright, a continuation that is new;
+   sprites that are not on stage are parked off-screen.
+3. **Nothing leads to it.** `restore/podium.c` (in `restore_code.ips`) gives
+   it a place in the cup flow: FINISHED banner, podium, trophy screen. The
+   podium already ended the way the trophy screen does, with A.
+
+Checked in mGBA: the scene from the debug menu, and the flow from the end of
+the FINISHED banner (set up in memory) through the podium to the trophy
+screen and the credits picture. A whole cup was not played in the test.
 
 ## `fix_sound_loop.ips`: endless zinger buzz after a zipper
 

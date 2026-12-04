@@ -89,7 +89,7 @@
 0x085C04 0x006F82 tiles8   graphics/frontend/credits_cranky/tiles
 0x08CB86 0x006782 tiles8   graphics/frontend/credits_kongs/tiles
 0x093308 0x006202 tiles8   graphics/frontend/credits_krem/tiles
-0x09950E 0x00549E table    tables/gPodiumTiles   # used by: see config/symbols.txt
+0x09950A 0x0054A2 tiles4   graphics/frontend/podium/tiles
 0x09E9AC 0x007FE2 tiles4   graphics/frontend/spotscreen/tiles
 0x0A698E 0x007E82 tiles4   graphics/frontend/spotscreen2/tiles
 0x0AE810 0x001542 tiles4   graphics/frontend/spotscreen_palm/tiles

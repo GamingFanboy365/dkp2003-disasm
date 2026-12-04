@@ -473,7 +473,7 @@ page('Unused content in Diddy Kong Pilot (2003)', """%s is a prototype, and its 
 
 == Screens ==
 * A '''[[Debug menu (Diddy Kong Pilot)|debug menu]]''' with its own beach title picture.
-* A '''cup podium''': the top three racers fly in one after another and land on a podium under a "CONGRATULATIONS" banner while two small sprites drift down. Only the debug menu opens it. When a cup is won, the game instead shows a plane towing a "FINISHED" banner and then a trophy screen. The podium is unfinished: its banner is garbled, and each racer leaves its step again a few seconds after landing, so the podium ends up empty.
+* A '''cup podium''': the top three racers fly in one after another and land on a podium under a "CONGRATULATIONS" banner while two small sprites drift down. Only the debug menu opens it. When a cup is won, the game instead shows a plane towing a "FINISHED" banner and then a trophy screen. In the game the whole scene is garbled, although its graphics are complete: the code copies them from two bytes too far along, which shifts every tile by four pixels. Its animation is unfinished as well: each racer leaves its step again a few seconds after landing, so the podium ends up empty.
 * An earlier '''logo intro''' with still pictures of the Nintendo and Rare logos; the game plays two short movies instead.
 * A second copy of the team select screen's code.
 

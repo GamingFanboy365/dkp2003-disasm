@@ -47,12 +47,10 @@ enum { FADE_DONE = 0x800 };                 /* gModeFlags */
 enum { SND_CURSOR = 0xC0 };
 enum { MCP_OPTIONS_SUB = 0x191 };           /* a screen opened from the options: any exit returns to them */
 
-/* ---- settings (save image + 0x20) ---- */
-enum { S_MAGIC, S_MUSIC, S_EFFECTS, S_FLAGS };
-enum { MAGIC = 0xA5, FLAG_GHOST_OFF = 1, FLAG_WEAPONS_OFF = 2 };  /* hooks.s tests the same bits */
+/* ---- settings (save image + 0x20; the enums are in game.h) ---- */
 enum { VOLUME_MAX = 16 };
 
-static u8 *settings(void)
+u8 *settings(void)
 {
     u8 *s = gSaveImage + 0x20;
     if (s[S_MAGIC] != MAGIC || s[S_MUSIC] > VOLUME_MAX || s[S_EFFECTS] > VOLUME_MAX) {
@@ -187,5 +185,6 @@ void frame_hook(void)
 void boot_hook(void)
 {
     eeprom_load();
+    settings()[S_FLAGS] &= ~FLAG_PODIUM_SHOWN;      /* not a setting: see podium.c */
     apply_sound();
 }

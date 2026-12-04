@@ -60,7 +60,7 @@ clean:
 # IPS patches (see patches/README.md)
 .PHONY: patch
 patch: patches/fix_sound_loop.ips patches/debug_menu.ips patches/no_agbprint.ips patches/dkp2003_fixes.ips patches/pause_menu.ips \
-       patches/debug_menu_select.ips patches/no_version_number.ips patches/restore_code.ips \
+       patches/debug_menu_select.ips patches/no_version_number.ips patches/podium_tiles.ips patches/restore_code.ips \
        patches/dkp2003_restore_conservative.ips patches/dkp2003_restore_fuller.ips
 patches/fix_sound_loop.ips: patches/fix_sound_loop.s tools/make_patch.py $(BASEROM)
 	python3 tools/make_patch.py $(BASEROM) $< $@ dkp_fixed.gba
@@ -79,12 +79,14 @@ patches/debug_menu_select.ips: patches/debug_menu_select.s tools/make_patch.py $
 	python3 tools/make_patch.py $(BASEROM) $< $@
 patches/no_version_number.ips: patches/no_version_number.s tools/make_patch.py $(BASEROM)
 	python3 tools/make_patch.py $(BASEROM) $< $@
+patches/podium_tiles.ips: patches/podium_tiles.s tools/make_patch.py $(BASEROM)
+	python3 tools/make_patch.py $(BASEROM) $< $@
 
 # The conservative restore: the fixes, plus what the ROM already contains but
 # never reaches. One patch for the original ROM. It includes pause_menu.ips
 # (game graphics), so it is built here and not committed.
 RESTORE_CONSERVATIVE := patches/fix_sound_loop.ips patches/no_agbprint.ips patches/pause_menu.ips \
-                        patches/debug_menu_select.ips patches/no_version_number.ips
+                        patches/debug_menu_select.ips patches/no_version_number.ips patches/podium_tiles.ips
 patches/dkp2003_restore_conservative.ips: $(RESTORE_CONSERVATIVE) tools/merge_ips.py $(BASEROM)
 	python3 tools/merge_ips.py $@ $(RESTORE_CONSERVATIVE) --rom $(BASEROM) dkp2003_restore_conservative.gba
 
@@ -97,8 +99,12 @@ patches/restore_code.ips: $(wildcard restore/*) tools/build_restore.py tools/mak
 # the letters ç and ñ: copies of the game's fonts with the marks added, so built here and not committed
 patches/accent_glyphs.ips: tools/glyph_patch.py tools/rare_sprite.py tools/fetext.py $(BASEROM)
 	python3 tools/glyph_patch.py $(BASEROM) $@
+# the cup podium's racers stay on their steps: longer copies of its motion tables, so built here too
+patches/podium_motion.ips: tools/podium_patch.py $(BASEROM)
+	python3 tools/podium_patch.py $(BASEROM) $@
 RESTORE_FULLER := patches/fix_sound_loop.ips patches/no_agbprint.ips patches/pause_menu.ips \
-                  patches/debug_menu_select.ips patches/restore_code.ips patches/accent_glyphs.ips
+                  patches/debug_menu_select.ips patches/restore_code.ips patches/accent_glyphs.ips \
+                  patches/podium_tiles.ips patches/podium_motion.ips
 patches/dkp2003_restore_fuller.ips: $(RESTORE_FULLER) tools/merge_ips.py $(BASEROM)
 	python3 tools/merge_ips.py $@ $(RESTORE_FULLER) --rom $(BASEROM) dkp2003_restore_fuller.gba
 

@@ -49,6 +49,12 @@ stub_glyph:				@ 0x08002DB4: replaces bl fe_spr_draw_frame in fe_spr_draw; keeps
 	bx ip				@ draw_glyph_frame(...), returning to fe_spr_draw
 	.balign 4, 0
 1:	.4byte ADDR_draw_glyph_frame + 1
+
+	.org 0x2DC4
+stub_podium:				@ 0x08002DC4: replaces bl fe_cups_trophy_init in mcp_process (state 0xD6)
+	ldr r3, 1f
+	bx r3				@ cup_won_next(), returning to mcp_process
+1:	.4byte ADDR_cup_won_next + 1
 	.org 0x2E78			@ the end of particles_collect
 
 @ ghost_start tests gModeFlags bit 10 and returns if it is set. The two
@@ -172,6 +178,11 @@ stub_weapons:				@ 0x08018BD8: replaces ldr r3, =gGameSetup; movs r2, #0
 
 	.org 0x1C468
 	.4byte ADDR_mode_table
+
+@ The cup podium (podium.c): when the FINISHED banner ends, mcp_process
+@ (state 0xD6) calls fe_cups_trophy_init; now the stub in particles_collect.
+	.org 0x1E82E
+	bl . + (0x08002DC4 - 0x0801E82E)
 
 @ weaponAllocate: with Multiplayer Weapons off, a barrel gives nothing in
 @ the multiplayer modes (gGameSetup mode 4 multi cup, 5 versus, 6 battle).
