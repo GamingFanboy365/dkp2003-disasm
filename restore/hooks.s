@@ -10,11 +10,49 @@
 	.org 0x278
 	bl . + (0x08018BB4 - 0x08000278)
 
+@ More near stubs, in particles_collect (252 bytes at 0x08002D7C that
+@ nothing calls), for the Time Trial clock (timer.c).
+	.org 0x2D7C
+stub_timer_init:			@ 0x08002D7C: replaces bl obj_new (r0 = class) in init_race_monitor
+	push {r0, lr}
+	ldr r3, 1f
+	bl . + (0x08036B68 - 0x08002D80)	@ _call_via_r3: timer_init()
+	pop {r0, r3}
+	mov lr, r3
+	ldr r3, 2f
+	bx r3				@ obj_new(class), returning to init_race_monitor
+	.balign 4, 0
+1:	.4byte ADDR_timer_init + 1
+2:	.4byte 0x08001F59
+
+	.org 0x2D98
+stub_timer_frame:			@ 0x08002D98: replaces ldr r2, =gGameSetup; adds r4, r2, #0 in act_race_monitor (r5 = the monitor)
+	push {lr}
+	adds r0, r5, #0
+	ldr r3, 1f
+	bl . + (0x08036B68 - 0x08002D9E)	@ _call_via_r3: timer_frame(monitor)
+	pop {r3}
+	mov lr, r3
+	ldr r2, 2f
+	adds r4, r2, #0
+	bx lr
+	.balign 4, 0
+1:	.4byte ADDR_timer_frame + 1
+2:	.4byte 0x0202D74C
+	.org 0x2E78			@ the end of particles_collect
+
 @ ghost_start tests gModeFlags bit 10 and returns if it is set. The two
 @ instructions that load the flags and the mask now also set the bit when
 @ the Ghost setting is off.
 	.org 0x42FA
 	bl . + (0x08018BBC - 0x080042FA)
+
+@ Time Trial clock: init_race_monitor's first obj_new and the start of
+@ act_race_monitor go through the stubs above.
+	.org 0x11ABE
+	bl . + (0x08002D7C - 0x08011ABE)
+	.org 0x11C30
+	bl . + (0x08002D98 - 0x08011C30)
 
 @ fe_get_text(id, line) -> get_text: the same, plus the new text ids.
 @ (r2 and r3 are free at a function's entry.)

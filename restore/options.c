@@ -17,13 +17,8 @@
  * the game never uses: they are written to the EEPROM and read back with the
  * rest of the save, and the save's checksum already covers them.
  */
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
+#include "game.h"
 
-/* ---- the game (addresses from config/symbols.txt and ram_symbols.txt;
- *      functions are Thumb, so their pointers have bit 0 set) ---- */
-#define FN(addr, ret, args) ((ret (*) args)((addr) | 1))
 #define fe_options_init   FN(0x0801BEE0, void, (int mode))
 #define fe_text_draw      FN(0x08018B10, void, (const u8 *str, const void *font, const void *pal, int x, int y))
 #define fe_text_number    FN(0x08018750, void, (u8 *buf, int n))
@@ -36,7 +31,6 @@ typedef unsigned int u32;
 #define gKeysNew      (*(volatile u16 *)0x0300565E)
 #define gModeFlags    (*(volatile u32 *)0x0300566C)
 #define gMcpState     (*(volatile u32 *)0x0202DEC8)
-#define gGameSetup    ((u8 *)0x0202D74C)
 #define gSoundVolume  ((volatile int *)0x0202DEA8)     /* {master 0..16, balance -16..16, ...} */
 #define gFontMedium   ((const void *)0x0863FDE8)
 #define gFeTextTables ((const u16 *const *const *)0x0863FDC0)

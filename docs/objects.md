@@ -127,6 +127,19 @@ and B fires.
 function during a race with a button held and prints what the call
 changes.
 
+## The race clock and laps
+
+The race monitor (class 6, `act_race_monitor`) owns the clock: its `+0xA8`
+counts frames, 2 per game tick, whenever the race phase `gGameSetup + 0x8C`
+is above 6 (from GO on, and it keeps counting after the finish). Each racer
+object has the lap it is flying at `+0x11F` (1 to 3, then 4). When a racer
+completes lap *n*, `race_update_progress` stores the clock, corrected for
+how far past the line the racer is, in `gGameSetup + 0xB0 + (racer × 10 + n)
+× 4`; entry 0 is the first crossing of the start line. The time sheet
+(`fe_timesheet_draw`) prints entry 1 as Lap 1, the differences as Laps 2 and
+3, and entry 3 as the Race time. The marks are not cleared when a race is
+restarted. Nothing in the HUD shows the clock during a race.
+
 ## Stunts and boosts
 
 The player's racer data (`gRacerData`, 0x208 bytes per racer, passed to

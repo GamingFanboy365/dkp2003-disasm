@@ -403,8 +403,9 @@ you get when a CPU racer's purple zinger hits you as you take a zipper;
 boots on flash carts; two ways into the hidden debug menu; and two
 "restores" that `make patch` builds from your ROM. The **conservative
 restore** only fixes and reconnects what the ROM already contains. The
-**fuller restore** adds new work on top, starting with a working options
-menu (`restore/`, C code compiled and appended to the ROM). `tools/emu/` has
+**fuller restore** adds new work on top: a working options menu and a
+running clock in Time Trial (`restore/`, C code compiled and appended to
+the ROM). `tools/emu/` has
 the headless mGBA harness that reproduces the zinger bug from power-on and
 verifies the fixes.
 

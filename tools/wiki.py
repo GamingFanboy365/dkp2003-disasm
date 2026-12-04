@@ -376,8 +376,8 @@ An enclosed arena for multiplayer battles, with item barrels scattered around it
 MODES = {
     'Cups (Diddy Kong Pilot)': ("The main single-player mode. The player picks a team and a character, then races a cup of four courses against computer opponents. A strong overall result unlocks the cup's boss race, and Cranky has something to say about every outcome.",
                                 "Flow (front end states): character select, cup select, race, scoreboard, FINISHED banner and, when a cup is won, the trophy screen and the credits picture."),
-    'Time Trial': ("A solo race against the clock on any course. The best times are saved, and the player can enter initials for a record.",
-                   "Character select, track select, race, time sheet and name entry."),
+    'Time Trial': ("A solo race against the clock on any course. The best times are saved, and the player can enter initials for a record. In this prototype no clock is shown during the race: the lap and race times only appear on the time sheet afterwards.",
+                   "Character select, track select, race, time sheet and name entry. The race monitor object counts frames from GO and stores the count at the end of each lap; the time sheet prints the first mark as Lap 1, the differences as Laps 2 and 3, and the third mark as the Race time. The race HUD has no object that shows the count, and no sprite set with all ten digits. The game also records the player's inputs during a time trial, one byte per frame for up to three minutes, to replay the best run as a ghost."),
     'Cranky Challenge': ("A one-on-one race against Cranky Kong. Cranky hides six coins on the course, and the player must both collect all of them and beat him to the finish line.",
                          "Cranky Challenge has its own item table (see [[Barrel]]); every race course places six ''silvercoin'' objects."),
     'VS. Mode': ("A multiplayer race for two to four players, using a link cable.",

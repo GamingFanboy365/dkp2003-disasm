@@ -15,7 +15,7 @@ the others, so they can be applied alone or together, in any order
 | `no_version_number.ips` | yes | removes the "22" from the options and language screens |
 | `debug_menu.ips` | yes | always boots into the debug menu (for study) |
 | `pause_menu.ips` | built locally | readable pause menu: title and options (holds game graphics) |
-| `options_menu.ips` | yes | a working options menu: new code (below) |
+| `restore_code.ips` | yes | the fuller restore's new code: a working options menu and a Time Trial clock (below) |
 | **`dkp2003_restore_conservative.ips`** | built locally | **the conservative restore** (below) |
 | **`dkp2003_restore_fuller.ips`** | built locally | **the fuller restore** (below) |
 
@@ -39,16 +39,18 @@ It is not committed because it contains `pause_menu.ips`.
 ## The fuller restore
 
 `dkp2003_restore_fuller.ips` is the conservative restore plus new work that
-finishes what the prototype left as placeholders. So far that is
-`options_menu.ips`, which also removes the "22" (so `no_version_number` is
-not part of it). Result SHA1: `671655de8bee09412a6d2bf148c00171d4f1edd1`;
-the ROM grows by the size of the new code (912 bytes).
+finishes what the prototype left unfinished. The new work is one patch,
+`restore_code.ips`: this project's own code (`restore/`), compiled for the
+GBA and appended to the end of the ROM by `tools/build_restore.py`, with
+hooks from the game's code (`restore/hooks.s`). It also removes the "22"
+(so `no_version_number` is not part of the fuller restore). Result SHA1:
+`7d1abbf2b4c913bd0cf27222cf64c4f5370e7e46`; the ROM grows by the size of
+the new code (about 2 KB).
 
 Still open for it: the missing ç and ñ glyphs, the unfinished cup podium,
-6-9 on the initials screen, the debug menu's Level item, and anything from
-the 2001 build.
+6-9 on the initials screen and the debug menu's Level item.
 
-### `options_menu.ips`: a working options menu
+### A working options menu
 
 In the original, most options entries are test wiring: Sound opens the
 initials screen, Multiplayer Weapons the YOU WIN screen and Ghost the
@@ -86,6 +88,31 @@ conservative restore. **Not tested:** real multiplayer. The weapons switch
 was only checked by setting the game's mode value during a single-player
 race (items stopped with the switch off, and single-player modes were not
 affected), and none of this has run on hardware yet.
+
+### A clock in Time Trial
+
+The original shows no time during a time trial; the times only appear on
+the sheet afterwards. The game does keep the time: the race monitor object
+counts frames at `+0xA8` from GO and stores it at the end of each lap
+(`gGameSetup + 0xB0`, 10 words per racer), and the sheet's Race time is the
+third of those marks. But the HUD has no object for it, and no sprite set
+with all ten digits (the position sprite has 1-8, the lap counter 1-3).
+
+`restore/timer.c` adds the clock, `M:SS.HH` at the top right, in Time Trial
+only. The menus' medium font is stored in the same sprite format the race
+engine draws, so the clock is seven ordinary HUD objects, each pointed at
+one glyph of that font and its palette. They are objects of the crosshair
+HUD class, whose per-frame function is empty, created from
+`init_race_monitor` and updated from `act_race_monitor`. Once the race is
+over (the racer's lap byte `+0x11F` reads 4) the clock shows the final lap
+mark, the same number the time sheet prints, instead of the counter, which
+runs on.
+
+Checked in mGBA: the clock starts at GO and matches the counter (the
+picture trails it by about four frames); with a finished race simulated in
+memory it freezes on the final time; a restarted race starts from zero
+although the old marks stay in memory; and cup races are unaffected. A full
+three-lap time trial was not flown in the test.
 
 ## `fix_sound_loop.ips`: endless zinger buzz after a zipper
 
