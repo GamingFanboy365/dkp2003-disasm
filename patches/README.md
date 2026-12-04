@@ -10,7 +10,8 @@ the others, so they can be applied alone or together, in any order
 |---|---|---|
 | `fix_sound_loop.ips` | yes | bug fix: endless zinger buzz |
 | `no_agbprint.ips` | yes | boots on flash carts |
-| `dkp2003_fixes.ips` | yes | the two above in one patch (result SHA1 `340c69771894bded9e753a7889ca07e0fc5c4c34`) |
+| `fix_tied_places.ips` | yes | bug fix: two racers with the same time no longer share a place after a race |
+| `dkp2003_fixes.ips` | yes | the three above in one patch (result SHA1 `3e44039671e91eb2b0f112d6f6f9f34990e729a2`) |
 | `debug_menu_select.ips` | yes | hold SELECT while booting for the hidden debug menu |
 | `no_version_number.ips` | yes | removes the "22" from the options and language screens |
 | `podium_tiles.ips` | yes | the unused cup podium's picture comes out right |
@@ -172,10 +173,10 @@ screen and the credits picture. A whole cup was not played in the test.
 
 `dkp2003_2001style.ips` is a separate hack, not a restore: it makes the
 2003 races look and play more like the 2001 build's. It is
-`fix_sound_loop` + `no_agbprint` + the pieces below, for the original ROM.
+`dkp2003_fixes.ips` (all three bug fixes) + the pieces below, for the original ROM.
 None of them uses anything from the 2001 build except measurements
 ([`docs/style_2001.md`](../docs/style_2001.md) compares the two builds).
-Result SHA1: `5b9988cf2098348997a9f5b3a2e7a1eb7a28b19c`.
+Result SHA1: `b80c894e3da087d9d1b893dc4db3d8c3f968a9cc`.
 
 It changes different bytes from both restores, so it can be merged with
 one: `python3 tools/merge_ips.py out.ips patches/dkp2003_restore_fuller.ips
@@ -367,6 +368,31 @@ menu's **New Frontend** item opens the normal title screen, so the rest of
 the game stays reachable. Only the language screen is skipped at boot.
 
 Tested in mGBA: it boots to the menu, and every item opens its screen.
+
+## `fix_tied_places.ips`: tied places after a race
+
+Apply to the original ROM. Part of `dkp2003_fixes.ips` and the 2001-style
+hack; not in the two restores, which keep the original rules.
+
+**Symptom:** on the FINAL TIMES screen after a cup race, two racers with
+the same time both read "2nd" (the next one "4th"), and both get 2nd
+place's points.
+
+**Cause:** `fe_cups_scoreboard_init` sorts the racers by their finishing
+position (`gGameSetup+0xA0`), then gives each row the row number as its
+place (`0x0202D310`), or the row above's place when the two race times
+(`gGameSetup+0xBC + racer * 0x28`) are equal. `fe_cups_scoreboard_process`
+gives the points by that place (9, 6, 3 and 1 for 1st to 4th,
+`gUnk_080517E0`). The finishing position has already put one racer ahead.
+
+**Fix:** the branch for equal times (`0x0801A39C`) becomes a no-op, so every
+row gets its own place, in finishing order. The standings by points still
+share a place when the points are equal.
+
+Checked in mGBA: a cup from the menus, replayed with and without the fix.
+In the first race Funky Kong and Diddy Kong both finished at +01.36; with
+the fix Diddy Kong reads 3rd and gets 3 points instead of 6, and the races
+are otherwise the same.
 
 ## `no_agbprint.ips`: boot on flash carts
 

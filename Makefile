@@ -59,7 +59,7 @@ clean:
 
 # IPS patches (see patches/README.md)
 .PHONY: patch
-patch: patches/fix_sound_loop.ips patches/debug_menu.ips patches/no_agbprint.ips patches/dkp2003_fixes.ips patches/pause_menu.ips \
+patch: patches/fix_sound_loop.ips patches/debug_menu.ips patches/no_agbprint.ips patches/fix_tied_places.ips patches/dkp2003_fixes.ips patches/pause_menu.ips \
        patches/debug_menu_select.ips patches/no_version_number.ips patches/podium_tiles.ips patches/restore_code.ips \
        patches/dkp2003_restore_conservative.ips patches/dkp2003_restore_fuller.ips \
        patches/overhead_camera.ips patches/barrel_roll.ips patches/wide_courses.ips patches/auto_return.ips \
@@ -68,11 +68,13 @@ patches/fix_sound_loop.ips: patches/fix_sound_loop.s tools/make_patch.py $(BASER
 	python3 tools/make_patch.py $(BASEROM) $< $@ dkp_fixed.gba
 patches/debug_menu.ips: patches/debug_menu.s tools/make_patch.py $(BASEROM)
 	python3 tools/make_patch.py $(BASEROM) $< $@ dkp_debug.gba
+patches/fix_tied_places.ips: patches/fix_tied_places.s tools/make_patch.py $(BASEROM)
+	python3 tools/make_patch.py $(BASEROM) $< $@
 patches/no_agbprint.ips: patches/no_agbprint.s tools/make_patch.py $(BASEROM)
 	python3 tools/make_patch.py $(BASEROM) $< $@ dkp_no_agbprint.gba
 # both fixes in one patch: the sound loop and flash-cart booting
-patches/dkp2003_fixes.ips: patches/fix_sound_loop.s patches/no_agbprint.s tools/make_patch.py $(BASEROM)
-	mkdir -p build && cat patches/fix_sound_loop.s patches/no_agbprint.s > build/dkp2003_fixes.s
+patches/dkp2003_fixes.ips: patches/fix_sound_loop.s patches/no_agbprint.s patches/fix_tied_places.s tools/make_patch.py $(BASEROM)
+	mkdir -p build && cat patches/fix_tied_places.s patches/fix_sound_loop.s patches/no_agbprint.s > build/dkp2003_fixes.s
 	python3 tools/make_patch.py $(BASEROM) build/dkp2003_fixes.s $@ dkp2003_fixes.gba
 # recoloured pause menu: holds game graphics, so it is built here and not committed
 patches/pause_menu.ips: tools/pause_menu_patch.py tools/rare_sprite.py $(BASEROM)
@@ -124,7 +126,7 @@ patches/auto_return.ips: patches/auto_return.s tools/make_patch.py $(BASEROM)
 patches/wide_courses.ips: tools/widen_walls.py tools/hits.py tools/make_patch.py $(BASEROM)
 	python3 tools/widen_walls.py $(BASEROM) $@
 
-STYLE2001 := patches/fix_sound_loop.ips patches/no_agbprint.ips patches/overhead_camera.ips patches/barrel_roll.ips \
+STYLE2001 := patches/dkp2003_fixes.ips patches/overhead_camera.ips patches/barrel_roll.ips \
              patches/wide_courses.ips patches/auto_return.ips
 patches/dkp2003_2001style.ips: $(STYLE2001) tools/merge_ips.py $(BASEROM)
 	python3 tools/merge_ips.py $@ $(STYLE2001) --rom $(BASEROM) dkp2003_2001style.gba
