@@ -22,5 +22,6 @@ assets/
 
 # patches that hold game graphics: built from baserom.gba by make patch
 /patches/pause_menu.ips
+/patches/accent_glyphs.ips
 /patches/dkp2003_all_fixes.ips
 /patches/dkp2003_restore_*.ips

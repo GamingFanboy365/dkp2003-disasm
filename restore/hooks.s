@@ -39,6 +39,16 @@ stub_timer_frame:			@ 0x08002D98: replaces ldr r2, =gGameSetup; adds r4, r2, #0 
 	.balign 4, 0
 1:	.4byte ADDR_timer_frame + 1
 2:	.4byte 0x0202D74C
+
+	.org 0x2DB4
+stub_glyph:				@ 0x08002DB4: replaces bl fe_spr_draw_frame in fe_spr_draw; keeps r0-r3 and the stack
+	push {r0}
+	ldr r0, 1f
+	mov ip, r0
+	pop {r0}
+	bx ip				@ draw_glyph_frame(...), returning to fe_spr_draw
+	.balign 4, 0
+1:	.4byte ADDR_draw_glyph_frame + 1
 	.org 0x2E78			@ the end of particles_collect
 
 @ ghost_start tests gModeFlags bit 10 and returns if it is set. The two
@@ -54,12 +64,24 @@ stub_timer_frame:			@ 0x08002D98: replaces ldr r2, =gGameSetup; adds r4, r2, #0 
 	.org 0x11C30
 	bl . + (0x08002D98 - 0x08011C30)
 
+@ ç and ñ (glyphs.c): fe_spr_draw draws each glyph through the stub above.
+	.org 0x189AA
+	bl . + (0x08002DB4 - 0x080189AA)
+
 @ fe_get_text(id, line) -> get_text: the same, plus the new text ids.
 @ (r2 and r3 are free at a function's entry.)
 	.org 0x189E4
 	ldr r3, 1f
 	bx r3
 1:	.4byte ADDR_get_text + 1
+
+@ fe_text_draw (text drawn glyph by glyph each frame) skipped a code whose
+@ frame is 0xFF. It now skips every frame above 0xEF, so the two new frame
+@ numbers (0xF0 ç, 0xF1 ñ) stay "no glyph" there: cmp r3, #0xFF; beq ->
+@ cmp r3, #0xEF; bhi.
+	.org 0x18B64
+	cmp r3, #0xEF
+	bhi . + (0x08018B7E - 0x08018B66)
 
 @ Near stubs, in fe_text_draw_font (136 bytes at 0x08018BB4 that nothing
 @ calls). The settings are 4 bytes at 0x0202DC68: magic 0xA5, music,

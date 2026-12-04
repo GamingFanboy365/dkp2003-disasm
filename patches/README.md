@@ -16,6 +16,7 @@ the others, so they can be applied alone or together, in any order
 | `debug_menu.ips` | yes | always boots into the debug menu (for study) |
 | `pause_menu.ips` | built locally | readable pause menu: title and options (holds game graphics) |
 | `restore_code.ips` | yes | the fuller restore's new code: a working options menu and a Time Trial clock (below) |
+| `accent_glyphs.ips` | built locally | the letters ç and ñ for the menu fonts (holds game graphics; needs `restore_code.ips`) |
 | **`dkp2003_restore_conservative.ips`** | built locally | **the conservative restore** (below) |
 | **`dkp2003_restore_fuller.ips`** | built locally | **the fuller restore** (below) |
 
@@ -39,16 +40,17 @@ It is not committed because it contains `pause_menu.ips`.
 ## The fuller restore
 
 `dkp2003_restore_fuller.ips` is the conservative restore plus new work that
-finishes what the prototype left unfinished. The new work is one patch,
-`restore_code.ips`: this project's own code (`restore/`), compiled for the
-GBA and appended to the end of the ROM by `tools/build_restore.py`, with
-hooks from the game's code (`restore/hooks.s`). It also removes the "22"
-(so `no_version_number` is not part of the fuller restore). Result SHA1:
-`7d1abbf2b4c913bd0cf27222cf64c4f5370e7e46`; the ROM grows by the size of
-the new code (about 2 KB).
+finishes what the prototype left unfinished. Most of the new work is one
+patch, `restore_code.ips`: this project's own code (`restore/`), compiled
+for the GBA and appended to the end of the ROM by `tools/build_restore.py`,
+with hooks from the game's code (`restore/hooks.s`). It also removes the
+"22" (so `no_version_number` is not part of the fuller restore). The other
+piece is `accent_glyphs.ips`. Result SHA1:
+`eed8f57789caa5dcb77516c9090721974a491646`; the ROM grows by about 30 KB (the new
+code, then two font copies at fixed offsets).
 
-Still open for it: the missing ç and ñ glyphs, the unfinished cup podium,
-6-9 on the initials screen and the debug menu's Level item.
+Still open for it: the unfinished cup podium, 6-9 on the initials screen
+and the debug menu's Level item.
 
 ### A working options menu
 
@@ -113,6 +115,24 @@ picture trails it by about four frames); with a finished race simulated in
 memory it freezes on the final time; a restarted race starts from zero
 although the old marks stay in memory; and cup races are unaffected. A full
 three-lap time trial was not flown in the test.
+
+### The letters ç and ñ
+
+The language list shows "Fran ais" and "Espa ol": the text has both
+letters (codes `0x4B`, `0x4C`), but the fonts' glyph tables give them no
+glyph. A font's sprite container cannot grow where it is, so
+`accent_glyphs.ips` (`tools/glyph_patch.py`) appends a copy of the medium and
+of the small font in which the frame of `c` has a cedilla and the frame of
+`n` a tilde, drawn in the font's own colours, and gives the two codes the
+frame numbers `0xF0` and `0xF1` in each glyph table, with the widths of `c`
+and `n`. `restore/glyphs.c` draws those two frames from the copies. It
+hooks `fe_spr_draw`, which draws a text into a sprite once: that is how the
+language list is made, and the list holds the game's only ç and ñ. Text
+drawn glyph by glyph each frame (`fe_text_draw`) still skips the two codes.
+
+The patch is built from your ROM and not committed, because the copies are
+the game's font graphics; only the added marks are new. Checked in mGBA:
+the list reads "Français" and "Español".
 
 ## `fix_sound_loop.ips`: endless zinger buzz after a zipper
 
