@@ -21,8 +21,8 @@ UP/DOWN move the cursor, a sprite square in the left column.
 
 | Row | Item | Keys | What it does |
 |---|---|---|---|
-| 0 | **Level** *nn - name* | A / B | next / previous of 20 entries (wraps). The names are older track titles (`00 - Icy Passage` … `15 - Frantic Beach`) plus four placeholders, `20 - Newtest` … `23 - Newtest` |
-| | | START | `game_init`; with the last entry it first sets `gGameSetup.mode` to 6. The menu only sets the level (`gGameSetup + 0x86`), not the course (`+0x8C`), which is where the palette, sky and name card come from. So the race uses the chosen level's scenery in another course's colours: entry 05 gives Shore Strife's level (6) with wrong colours under a STEAMY SWOOP card |
+| 0 | **Level** *nn - name* | A / B | next / previous of 20 entries (wraps): levels 1–20, named by level − 1. The names are older track titles (`00 - Icy Passage` … `15 - Frantic Beach`; four differ from the final ones) plus four placeholders, `20 - Newtest` … `23 - Newtest` |
+| | | START | `game_init`; with the last entry it first sets `gGameSetup.mode` to 6 (battle). The menu only sets the level (`gGameSetup + 0x86`), not the course (`+0x84`), which is where the palette, sky and name card come from. So the race comes out in the wrong colours (below) |
 | 1 | **Player** *name* | A / B | changes the local player's character (`gGameSetup + 4 + 2 × player`), 9 names: Klap Trap, Dixie, Diddy, Kritter, Funky, DK, Klump, K. Rool, Cranky |
 | 2 | **Cups scoreboard** | A, B or START | `fe_cups_scoreboard_init`: the FINAL TIMES table |
 | 3 | **Flyby** | A, B or START | `game_init` with the current setup: a camera flyby of the track |
@@ -53,6 +53,38 @@ bytes, but the map is 32×20 (0x500), so the last 0x300 bytes come from the
 next block (level 06 data). They land off-screen. The font DMA copies 8 KB,
 but only 224 glyphs (up to `0x3222C`) are stored there. The last 32 "glyphs"
 are AGBPrint library code and are never drawn.
+
+## The Level item draws levels in the wrong colours
+
+The game always starts a race from a course: `cup_start`, `cup_next` and
+`mcp_process` store the course number (`gGameSetup + 0x84`), copy the
+course's level and reverse flag out of `gCourses`
+([`levels.md`](levels.md)) into `+0x86` and `+0x02`, and call `game_init`.
+The level header supplies the track, the course record the palette, the sky
+and the name card. The debug menu is older than this arrangement: its Level
+item changes only `+0x86`. The course stays what it was: 0 when the menu is opened at power-on, so
+every level is drawn in Steamy Swoop's palette under a STEAMY SWOOP card,
+and only entry 04, Steamy Swoop's own level 5, looks right.
+
+The list is older than the final level numbers too:
+
+* Entries 00–15 are the 16 race levels (1–16). Four carry earlier titles:
+  `01 - Jungle Rush` (now Jungle Jostle), `04 - Steamy Jungle` (Steamy
+  Swoop), `07 - Vine Shodown` (Vine Rush) and `13 - Speedy Showdown` (Speedy
+  Show).
+* Entries 16–19, the `Newtest` placeholders, step on to levels 17–20, which
+  in this build are the four boss levels. The menu runs 17–19 as ordinary
+  races and 20, through its `level > 19` test, as a battle (mode 6); a boss
+  level needs mode 3 (`ai_boss_init_1/2`, the boss renderer), so all four
+  show garbage. The labels `20`–`23` and the battle mode suggest the four
+  once were the battle arenas, which are levels 21–24 now, out of the
+  list's reach. (Started alone from this menu in mGBA, with the course set by hand, a
+  battle arena did not run either: a black or garbled screen.)
+
+The fuller restore ([`patches/README.md`](../patches/README.md),
+`restore/debug.c`) makes the item work: before `game_init` it looks up the
+course that runs the chosen level in the chosen Play Mode, and it starts
+entries 16–19 as the boss races they point at, under the bosses' names.
 
 ## The podium scene is garbled by a two-byte error
 

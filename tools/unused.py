@@ -457,7 +457,8 @@ def main():
             w('     track id 0, level %d, a palette (0x%06X), every other field zero.' % (L, u32(stub + 12) - ROM_BASE))
     w('  The debug menu\'s track list (pointer table 0x84CF74) has 20 names: the 16')
     w('  tracks and four placeholders, "20 - Newtest" to "23 - Newtest".  No level')
-    w('  or track record exists for those four.')
+    w('  or track record exists for those four: the entries step on to levels 17-20,')
+    w('  the boss levels (docs/debug_menu.md).')
     w('')
 
     # --- 3. code

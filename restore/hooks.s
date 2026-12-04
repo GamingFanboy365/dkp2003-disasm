@@ -10,6 +10,11 @@
 	.org 0x278
 	bl . + (0x08018BB4 - 0x08000278)
 
+@ The debug menu's "bl game_init" (Level's START, Flyby, Edit Flyby): first
+@ the course for the chosen level (debug.c), through a stub below.
+	.org 0x2986
+	bl . + (0x08002DCC - 0x08002986)
+
 @ More near stubs, in particles_collect (252 bytes at 0x08002D7C that
 @ nothing calls), for the Time Trial clock (timer.c).
 	.org 0x2D7C
@@ -55,6 +60,12 @@ stub_podium:				@ 0x08002DC4: replaces bl fe_cups_trophy_init in mcp_process (st
 	ldr r3, 1f
 	bx r3				@ cup_won_next(), returning to mcp_process
 1:	.4byte ADDR_cup_won_next + 1
+
+	.org 0x2DCC
+stub_debug_start:			@ 0x08002DCC: replaces bl game_init in debug_menu_process
+	ldr r3, 1f
+	bx r3				@ debug_start(), which ends with game_init and returns to the menu
+1:	.4byte ADDR_debug_start + 1
 	.org 0x2E78			@ the end of particles_collect
 
 @ ghost_start tests gModeFlags bit 10 and returns if it is set. The two
@@ -188,3 +199,11 @@ stub_weapons:				@ 0x08018BD8: replaces ldr r3, =gGameSetup; movs r2, #0
 @ the multiplayer modes (gGameSetup mode 4 multi cup, 5 versus, 6 battle).
 	.org 0x2C0E8
 	bl . + (0x08018BD8 - 0x0802C0E8)
+
+@ The debug menu's level names 16-19 ("20 - Newtest" ... "23 - Newtest"):
+@ the entries reach the boss levels 17-20, so they get the bosses' names.
+	.org 0x84CFB4
+	.4byte ADDR_debug_boss_names
+	.4byte ADDR_debug_boss_names + 24
+	.4byte ADDR_debug_boss_names + 48
+	.4byte ADDR_debug_boss_names + 72

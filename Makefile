@@ -91,7 +91,8 @@ patches/dkp2003_restore_conservative.ips: $(RESTORE_CONSERVATIVE) tools/merge_ip
 	python3 tools/merge_ips.py $@ $(RESTORE_CONSERVATIVE) --rom $(BASEROM) dkp2003_restore_conservative.gba
 
 # The fuller restore: the conservative one plus new work. restore_code.ips is
-# this project's own code (restore/: the options menu, the Time Trial clock),
+# this project's own code (restore/: the options menu, the Time Trial clock,
+# the podium's place in the cup flow, the debug menu's Level item),
 # compiled and appended to the ROM; it replaces the code that drew the "22",
 # so no_version_number is not needed.
 patches/restore_code.ips: $(wildcard restore/*) tools/build_restore.py tools/make_patch.py tools/fetext.py $(BASEROM)

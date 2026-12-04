@@ -249,7 +249,8 @@ Summary
      track id 0, level 25, a palette (0x05BC50), every other field zero.
   The debug menu's track list (pointer table 0x84CF74) has 20 names: the 16
   tracks and four placeholders, "20 - Newtest" to "23 - Newtest".  No level
-  or track record exists for those four.
+  or track record exists for those four: the entries step on to levels 17-20,
+  the boss levels (docs/debug_menu.md).
 
 3. Functions never called
 -------------------------

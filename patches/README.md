@@ -16,7 +16,7 @@ the others, so they can be applied alone or together, in any order
 | `podium_tiles.ips` | yes | the unused cup podium's picture comes out right |
 | `debug_menu.ips` | yes | always boots into the debug menu (for study) |
 | `pause_menu.ips` | built locally | readable pause menu: title and options (holds game graphics) |
-| `restore_code.ips` | yes | the fuller restore's new code: a working options menu and a Time Trial clock (below) |
+| `restore_code.ips` | yes | the fuller restore's new code: a working options menu, a Time Trial clock, the podium's place after a cup, the debug menu's Level item (below) |
 | `podium_motion.ips` | built locally | the podium's racers stay on their steps (holds game data) |
 | `accent_glyphs.ips` | built locally | the letters ç and ñ for the menu fonts (holds game graphics; needs `restore_code.ips`) |
 | **`dkp2003_restore_conservative.ips`** | built locally | **the conservative restore** (below) |
@@ -50,11 +50,11 @@ for the GBA and appended to the end of the ROM by `tools/build_restore.py`,
 with hooks from the game's code (`restore/hooks.s`). It also removes the
 "22" (so `no_version_number` is not part of the fuller restore). The other
 pieces are `accent_glyphs.ips`, `podium_tiles.ips` and `podium_motion.ips`.
-Result SHA1: `951a64434881dd59baddabe7313ba21cf23e7513`; the ROM grows by about 60 KB (the new
+Result SHA1: `d7fa21f24d1921a2c8a22e9128ec9a446181572e`; the ROM grows by about 60 KB (the new
 code, then two font copies and the podium's tables at fixed offsets).
 
-Still open for it: the debug menu's Level item. The initials screen keeps
-its 32 symbols (A to Z and 0 to 5): the save stores each initial in 5 bits.
+The initials screen keeps its 32 symbols (A to Z and 0 to 5): the save
+stores each initial in 5 bits.
 
 ### A working options menu
 
@@ -295,6 +295,30 @@ colours.
 The container is re-encoded in place and comes out at its original size
 (0x1280 bytes). Checked in mGBA with each option selected; Continue,
 Restart and Quit work as before.
+
+### The debug menu's Level item
+
+In the game the debug menu's Level item sets the level but not the course,
+and the course is where the palette, the sky and the name card come from.
+So every level comes out in Steamy Swoop's colours, and the last four
+entries, which reach the boss levels, show garbage
+([`docs/debug_menu.md`](../docs/debug_menu.md)).
+
+`restore/debug.c` (in `restore_code.ips`) runs before the menu's
+`game_init` call, which Level's START, Flyby and Edit Flyby share:
+
+* it looks up the course that runs the chosen level in the chosen Play Mode
+  (Normal or Reverse) and stores it, as the game's own race starts do;
+* for the boss levels (entries 16–19) it sets what `mcp_process` sets for a
+  boss race: mode 3, two racers, and the cup whose boss it is. Reverse is
+  ignored there, as the bosses have no reverse course;
+* the four entries' labels, `20 - Newtest` … `23 - Newtest`, become
+  `16 - Boss Bother`, `17 - Boss Bash`, `18 - Boss Bop` and `19 - Boss
+  Brawl`. The other 16 keep their older titles.
+
+Checked in mGBA: all 20 entries from power-on (flyby card and race start),
+entries 00, 05 and 16 in Reverse, the Flyby and Edit Flyby items, and a
+normal Time Trial start. The races were not played to the end.
 
 ## `debug_menu_select.ips`: the debug menu on SELECT
 

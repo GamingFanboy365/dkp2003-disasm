@@ -5,7 +5,7 @@ The menu is drawn as plain text over a picture that appears nowhere else in the 
 {| class="wikitable"
 ! Line !! What it does
 |-
-| Level || Chooses one of 20 entries with A and B, and starts a race with Start. The list uses older course names (for example "Jungle Rush"), and its last four entries are placeholders called "Newtest". It sets only the level and not the course, so the race uses the chosen scenery with another course's colours and name card.
+| Level || Chooses one of 20 entries with A and B, and starts a race with Start. The list uses older course names (for example "Jungle Rush"), and its last four entries are placeholders called "Newtest". It sets only the level and not the course, and the colours, the sky and the name card belong to the course, so every level is drawn in Steamy Swoop's colours under its name card. The last four entries reach the four boss levels but start them as ordinary races, which shows garbage.
 |-
 | Player || Changes the player's character among all nine.
 |-
