@@ -12,8 +12,9 @@ race HUD's. Two things look wrong with it:
   oranges: 13 -> 4, 14 -> 3, 15 -> 7.
 * the options (pixel rows 29 and below): unselected items are bright yellow
   (11) with a slightly darker yellow edge (9), hard to read on sand, and the
-  selected item is red with a dark brown core (5). There, the edge 9 becomes
-  dark brown (5), and the selected item's core 5 becomes bright yellow (11).
+  selected item is red (edge 3, body 2, core 5, a few pixels of 4). There,
+  unselected items become white (15) with a dark grey edge (14), and the
+  selected item solid bright yellow (11) with the same grey edge.
 
 The HUD palette itself is unchanged. Each frame is 64 x 64 pixels, 8 x 8
 tiles in reading order, one frame per selected option.
@@ -31,7 +32,8 @@ from make_patch import ips
 
 OFF = 0x755D00
 TITLE = {13: 4, 14: 3, 15: 7}        # everywhere (only the title uses these slots)
-OPTIONS = {9: 5, 5: 11}              # pixel rows >= OPTIONS_TOP only
+OPTIONS = {9: 14, 11: 15,            # pixel rows >= OPTIONS_TOP only: unselected items
+           3: 14, 2: 11, 5: 11, 4: 11}  # ... and the selected one
 OPTIONS_TOP = 29
 BOTH = {**TITLE, **OPTIONS}
 

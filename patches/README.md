@@ -29,7 +29,7 @@ or reconnects what the ROM already contains, and changes nothing else:
    SELECT is held during boot;
 5. `no_version_number`: no "22" build stamp on the options screens.
 
-Result SHA1: `5bd7752fb25c689e76b21a84a9994981f0ce2b55`. Checked in mGBA:
+Result SHA1: `33078c21f54a8284bf00e1b37f14ab79266f3d6c`. Checked in mGBA:
 from power-on through the menus into a race the screens are the same as
 with the fixes alone, except for the missing "22"; saving still works.
 It is not committed because it contains `pause_menu.ips`.
@@ -163,9 +163,10 @@ colours.
 
 * Title: slots 13-15, which only the title uses, become the palette's
   oranges (13 -> 4, 14 -> 3, 15 -> 7).
-* Options (pixel rows 29 and below): the unselected items' edge goes from
-  yellow (9) to dark brown (5), and the selected item's dark brown core (5)
-  becomes bright yellow (11).
+* Options (pixel rows 29 and below): unselected items become white (15)
+  with a dark grey edge (14) instead of yellow on yellow, and the selected
+  item solid bright yellow (11) with the same grey edge instead of red with
+  a dark brown core.
 
 The container is re-encoded in place and comes out at its original size
 (0x1280 bytes). Checked in mGBA with each option selected; Continue,
