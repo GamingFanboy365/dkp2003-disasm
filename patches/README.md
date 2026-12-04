@@ -1,9 +1,43 @@
 # Patches
 
-Want both fixes at once? Apply **`dkp2003_fixes.ips`** to the original ROM:
-it is `fix_sound_loop.ips` and `no_agbprint.ips` in one patch (result SHA1
-`340c69771894bded9e753a7889ca07e0fc5c4c34`, the same as applying the two
-separately). `make patch` rebuilds every patch here.
+Every patch here is for the original ROM (SHA1
+`0cb385781742c25bf9d4cbeae8e83f7750af48db`) and changes different bytes from
+the others, so they can be applied alone or together, in any order
+(`debug_menu.ips` and `debug_menu_select.ips` are alternatives: use one).
+`make patch` rebuilds them all.
+
+| Patch | In the repo | What it does |
+|---|---|---|
+| `fix_sound_loop.ips` | yes | bug fix: endless zinger buzz |
+| `no_agbprint.ips` | yes | boots on flash carts |
+| `dkp2003_fixes.ips` | yes | the two above in one patch (result SHA1 `340c69771894bded9e753a7889ca07e0fc5c4c34`) |
+| `debug_menu_select.ips` | yes | hold SELECT while booting for the hidden debug menu |
+| `no_version_number.ips` | yes | removes the "22" from the options and language screens |
+| `debug_menu.ips` | yes | always boots into the debug menu (for study) |
+| `pause_title.ips` | built locally | readable pause-menu title (holds game graphics) |
+| **`dkp2003_restore_conservative.ips`** | built locally | **the conservative restore** (below) |
+
+## The conservative restore
+
+`dkp2003_restore_conservative.ips` is one patch with everything that fixes
+or reconnects what the ROM already contains, and changes nothing else:
+
+1. `fix_sound_loop`: the endless zinger buzz;
+2. `no_agbprint`: boots on flash carts;
+3. `pause_title`: the pause menu's title is readable;
+4. `debug_menu_select`: the complete but unreachable debug menu opens when
+   SELECT is held during boot;
+5. `no_version_number`: no "22" build stamp on the options screens.
+
+Result SHA1: `3b34da39edc6fa73e43006ad42adeab5398cb866`. Checked in mGBA:
+from power-on through the menus into a race the screens are the same as
+with the fixes alone, except for the missing "22"; saving still works.
+It is not committed because it contains `pause_title.ips`.
+
+Left for a fuller restore, because they need new work rather than
+reconnecting: the options menu's placeholder items (Sound opens the NAME
+screen, Multiplayer Weapons the YOU WIN screen), the missing ç and ñ glyphs,
+the unfinished cup podium, and anything from the 2001 build.
 
 ## `fix_sound_loop.ips`: endless zinger buzz after a zipper
 
@@ -129,4 +163,31 @@ in the sprite's pixels to the HUD palette's oranges (13 -> 4, 14 -> 3,
 original size, 0x1280 bytes). The HUD palette is not touched, so the map and
 counters keep their colours. Checked in mGBA: the title is orange with its
 yellow outline, and selecting the options works as before.
+
+## `debug_menu_select.ips`: the debug menu on SELECT
+
+Hold SELECT while the game boots, through the logos, and the hidden debug
+menu ([`docs/debug_menu.md`](../docs/debug_menu.md)) opens instead of the
+language screen or title. Without SELECT nothing changes.
+
+When the logo movie ends, `mcp_process` (state `0x32`) already has a hidden
+key check of its own: holding L forces the language screen even with a
+save. The patch adds its check there. Its 68-byte stub sits in `AGBAssert`,
+which nothing calls. With SELECT held it sets what a normal boot leaves at
+the title (English if no language is saved, flow state `0x64`) and starts
+`debug_menu_init`; so the menu's **New Frontend** item leads into the normal
+game, and quitting a race started from the menu lands on the mode menu.
+(SELECT on the title screen itself could not be used: there it moves the
+cursor.)
+
+Checked in mGBA: a normal boot, the L check, the SELECT path, New Frontend
+→ title → mode menu, and a race from the Level item with Quit from the pause
+menu.
+
+## `no_version_number.ips`: no "22" on the options screens
+
+`fe_options_process` draws a build version stamp in the corner of the
+options and language screens every frame: the constant `0x16` (22, the same
+number as the save format's version byte), through `fe_text_number` and
+`fe_text_draw`. The patch replaces the draw call at `0x0801C186` with no-ops.
 

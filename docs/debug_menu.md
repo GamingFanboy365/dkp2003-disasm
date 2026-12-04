@@ -1,8 +1,10 @@
 # The hidden debug menu
 
 The 2003 build still contains a debug menu. No code or data in the game
-refers to it (see [`unused.txt`](unused.txt)), but it still works. Boot into
-it with [`patches/debug_menu.ips`](../patches/debug_menu.ips), or start it
+refers to it (see [`unused.txt`](unused.txt)), but it still works. Open it
+by holding SELECT during boot with
+[`patches/debug_menu_select.ips`](../patches/debug_menu_select.ips), boot
+straight into it with [`patches/debug_menu.ips`](../patches/debug_menu.ips), or start it
 from an emulator: at the language screen, write `0x0800271D` (Thumb address
 of `debug_menu_init`) to `gStateFunc` at `0x03005670`. The main loop calls
 whatever function that variable holds once per frame.
@@ -20,7 +22,7 @@ UP/DOWN move the cursor, a sprite square in the left column.
 | Row | Item | Keys | What it does |
 |---|---|---|---|
 | 0 | **Level** *nn - name* | A / B | next / previous of 20 entries (wraps). The names are older track titles (`00 - Icy Passage` … `15 - Frantic Beach`) plus four placeholders, `20 - Newtest` … `23 - Newtest` |
-| | | START | `game_init`; with the last entry it first sets `gGameSetup.mode` to 6. In mGBA this gave a camera flyby of Steamy Swoop whatever level was selected, so the menu's level value (`gGameSetup + 0x86`) seems unused by now |
+| | | START | `game_init`; with the last entry it first sets `gGameSetup.mode` to 6. The menu only sets the level (`gGameSetup + 0x86`), not the course (`+0x8C`), which is where the palette, sky and name card come from. So the race uses the chosen level's scenery in another course's colours: entry 05 gives Shore Strife's level (6) with wrong colours under a STEAMY SWOOP card |
 | 1 | **Player** *name* | A / B | changes the local player's character (`gGameSetup + 4 + 2 × player`), 9 names: Klap Trap, Dixie, Diddy, Kritter, Funky, DK, Klump, K. Rool, Cranky |
 | 2 | **Cups scoreboard** | A, B or START | `fe_cups_scoreboard_init`: the FINAL TIMES table |
 | 3 | **Flyby** | A, B or START | `game_init` with the current setup: a camera flyby of the track |
